@@ -54,11 +54,11 @@ Archivo, do Google Fonts, com eixos de peso e largura. Reserva: `system-ui, sans
 
 ## Ícone
 
-TV antiga com antena em V e um visto dentro, em par com o ícone do app Casa em Dia (mesmo traço, cor diferente). Aprovado: não redesenhar.
+TV antiga com antena em V e um visto dentro, em par com o ícone do app Casa em Dia e o do Família em Dia (mesmo traço, cor diferente). Aprovado: não redesenhar.
 
-- Fundo `#8DB4CF`, traço `#262A26`, espessura 34 numa base de 512, pontas arredondadas.
+- Fundo verde `#A3BA97`, traço `#292B27`, espessura 34 numa base de 512, pontas arredondadas.
 - Arquivos prontos em `app/icones/`; o original é `icone.svg`. `app/manifest.webmanifest` já aponta para eles.
-- Sem cantos arredondados nem transparência nos arquivos: o celular arredonda sozinho.
+- `icone.svg`, `favicon-32.png`, `icone-192.png` e `icone-512.png` têm cantos arredondados (raio 112 na base de 512). `apple-touch-icon.png` e `icone-android-512.png` são quadrados e sem transparência: o celular arredonda sozinho.
 - `icone-android-512.png` tem margem maior, porque o Android pode cortar em círculo.
 
 No `<head>` do `index.html`:

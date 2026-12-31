@@ -62,7 +62,7 @@ Cole o texto de cada fase como está.
 ## Decisões tomadas
 
 - Nome do app: **Séries em Dia**. Repositório e pasta: `series-em-dia`.
-- Ícone: TV com visto, fundo azul. Pronto em `app/icones/`.
+- Ícone: TV com visto, fundo verde. Pronto em `app/icones/`.
 - Atualização diária sem a `MonitorLog`: as contagens ficam no registro de execuções do Apps Script.
 
 ## Decisões em aberto
