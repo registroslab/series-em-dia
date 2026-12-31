@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://image.tmdb.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://image.tmdb.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Séries em Dia</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,22 +11,27 @@
 <link rel="icon" href="icones/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Séries em Dia">
-<meta name="theme-color" content="#D5E1EA">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&amp;display=swap">
+<meta name="theme-color" content="#10233A">
+<link rel="preload" href="fontes/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/archivo-condensada.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
-<p id="gravacao" class="gravacao" role="status" hidden></p>
+<header id="topo" class="topo" hidden>
+<img src="icones/icone.svg" alt="" width="32" height="32">
+<p class="topo-nome">Séries em Dia</p>
+<p id="gravacao" class="gravacao" role="status"></p>
+<a id="ajustes" href="#/ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.3"/><path d="M12 2.8v2.8M12 18.4v2.8M2.8 12h2.8M18.4 12h2.8M5.5 5.5l2 2M16.5 16.5l2 2M5.5 18.5l2-2M16.5 7.5l2-2"/></svg></a>
+</header>
+<nav id="abas" class="abas" aria-label="Principal" hidden>
+<a href="#/mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></svg>Mapa</a>
+<a href="#/proximos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 2.8V6.5M16 2.8V6.5"/><path d="M10.3 12.6v4.8l4-2.4z"/></svg>Próximos</a>
+<a href="#/buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l5 5"/></svg>Buscar</a>
+<a href="#/resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5h16M6.5 17v-5M12 17V5M17.5 17V9"/></svg>Resumo</a>
+</nav>
 <main id="tela"></main>
 <div id="aviso" class="aviso" role="status"></div>
-<nav id="abas" class="abas" aria-label="Principal" hidden>
-<a href="#/mapa">Mapa</a>
-<a href="#/proximos">Próximos</a>
-<a href="#/buscar">Buscar</a>
-<a href="#/resumo">Resumo</a>
-</nav>
 <noscript>Ative o JavaScript para usar o Séries em Dia.</noscript>
 </body>
 </html>

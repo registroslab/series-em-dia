@@ -50,6 +50,9 @@ test('o sw.js guarda todos os arquivos de app/', () => {
 test('a publicação encontra um único lugar para marcar a versão', () => {
   assert.equal(FONTE.split('VERSAO_LOCAL').length, 2);
   assert.match(FONTE, /const VERSAO = 'VERSAO_LOCAL';/);
+  const pagina = readFileSync(new URL('js/versao.js', APP), 'utf8');
+  assert.equal(pagina.split('VERSAO_LOCAL').length, 2);
+  assert.match(pagina, /const VERSAO = 'VERSAO_LOCAL';/);
 });
 
 test('sem internet, abre a versão guardada; API e imagens não passam pelo cache', async () => {

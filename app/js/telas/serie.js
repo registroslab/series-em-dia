@@ -229,7 +229,7 @@ export function telaSerie(serieId, app) {
           app.avisar(abandonada ? 'Série de volta à lista.' : 'Série abandonada.', () => salvar({ abandonada }));
         },
       }, abandonada ? 'Voltar a acompanhar' : 'Abandonar série'),
-      criar('button', { type: 'button', class: 'botao-texto', 'data-foco': 'remover', onclick: remover }, 'Remover da lista'));
+      criar('button', { type: 'button', class: 'botao-texto perigo', 'data-foco': 'remover', onclick: remover }, 'Remover da lista'));
   }
 
   async function remover() {

@@ -3,7 +3,7 @@
 ## 1. Navegação
 
 Quatro abas fixas embaixo: **Mapa**, **Próximos**, **Buscar**, **Resumo**.
-Páginas internas: Série, Episódio, Notas (pelo Resumo), Retrospectiva (pelo Resumo, tela cheia, sem abas) e Ajustes.
+Páginas internas: Série, Episódio, Notas (pelo Resumo), Retrospectiva (pelo Resumo, tela cheia, sem abas) e Ajustes (pela engrenagem do topo).
 
 ## 2. Informações
 
@@ -85,7 +85,7 @@ O cartão final tem "Compartilhar", que gera imagem 1080 × 1920 e abre o compar
 Se faltar dado (ex.: nenhum elenco), a tela é pulada.
 
 ### Ajustes
-Código de acesso, atualizar catálogo agora, exportar meus dados (JSON), sair deste aparelho, créditos do TMDB e do JustWatch.
+Situação da conexão, atualizar catálogo agora, exportar meus dados (JSON), código de acesso, créditos do TMDB e do JustWatch, versão e sair deste aparelho.
 
 ## 5. Regras de cálculo
 

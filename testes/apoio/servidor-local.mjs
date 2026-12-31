@@ -14,7 +14,7 @@ const DEMORA_MS = 700;
 const APP = fileURLToPath(new URL('../../app/', import.meta.url));
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.webmanifest': 'application/manifest+json',
+  '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json',
 };
 
 const entrada = JSON.parse(readFileSync(new URL('../dados/entrada.json', import.meta.url), 'utf8'));

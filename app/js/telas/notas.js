@@ -8,7 +8,7 @@ import { botaoVoltar, listaMelhores } from '../pecas.js';
 const ESCALA = ['até 6,9', '7,0', '7,5', '8,0', '8,5 ou +'];
 
 export function telaNotas(app) {
-  const melhores = criar('div');
+  const melhores = criar('div', { class: 'cartao' });
   const quadros = criar('div', { class: 'quadros' });
   const elemento = criar('div', { class: 'notas' },
     criar('div', { class: 'notas-topo' },

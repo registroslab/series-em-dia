@@ -1,8 +1,9 @@
-// Ajustes: catálogo, exportação, código de acesso, saída e créditos.
+// Ajustes: conexão, catálogo, exportação, código de acesso, créditos, versão e saída.
 
 import { baixarArquivo, criar } from '../dom.js';
 import { contar, dataPorExtenso } from '../formatos.js';
 import { botaoVoltar, confirmar } from '../pecas.js';
+import { versaoCurta } from '../versao.js';
 
 const AVISO_TMDB = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 // Com um destes, insistir nas outras séries não adianta.
@@ -49,6 +50,7 @@ export function montarExportacao(dados, { exportadoEm, pendentes }) {
 export function telaAjustes(app) {
   let dados;
   const recusadas = criar('section', { class: 'bloco' });
+  const conexao = criar('p');
   const situacaoCatalogo = criar('p', { role: 'status' });
   const botaoCatalogo = criar('button', { type: 'button', class: 'botao botao-vazado', onclick: atualizarCatalogo }, 'Atualizar catálogo agora');
   const botaoExportar = criar('button', { type: 'button', class: 'botao botao-vazado', onclick: exportar }, 'Exportar meus dados');
@@ -57,23 +59,25 @@ export function telaAjustes(app) {
   const botaoCodigo = criar('button', { type: 'submit', class: 'botao botao-vazado' }, 'Trocar código');
 
   const elemento = criar('div', { class: 'ajustes' },
-    criar('div', { class: 'barra-voltar' }, botaoVoltar(app.voltarAoResumo, 'Resumo')),
+    criar('div', { class: 'barra-voltar' }, botaoVoltar(app.voltar)),
     criar('h1', { class: 'titulo' }, 'Ajustes'),
     recusadas,
+    bloco('Conexão', null, conexao),
     bloco('Catálogo', 'Episódios, datas e onde assistir se renovam sozinhos a cada poucos dias. Suas marcações não mudam.',
       botaoCatalogo, situacaoCatalogo),
     bloco('Seus dados', 'Baixa um arquivo JSON com suas séries, notas, comentários e tudo o que você marcou. Séries que você removeu da lista continuam só na planilha.',
       botaoExportar),
     bloco('Código de acesso', 'Se você gerou um código novo no servidor, digite aqui.',
       criar('form', { novalidate: true, onsubmit: trocarCodigo },
-        criar('label', { class: 'campo' }, 'Código novo', campoCodigo), erroCodigo, botaoCodigo)),
-    bloco('Sair deste aparelho', 'Apaga daqui o código e a cópia dos dados. O que já foi enviado continua na planilha.',
-      criar('button', { type: 'button', class: 'botao botao-vazado', onclick: sair }, 'Sair')),
+        criar('label', { class: 'campo' }, 'Código de acesso novo', campoCodigo), erroCodigo, botaoCodigo)),
     bloco('Créditos', null,
       criar('div', { class: 'logo-tmdb' }, criar('img', { src: 'icones/tmdb.svg', alt: 'TMDB', width: 123, height: 16 })),
       criar('p', { lang: 'en' }, AVISO_TMDB),
       criar('p', {}, 'Informações e imagens das séries: ', linkExterno('https://www.themoviedb.org/', 'TMDB'), '.'),
-      criar('p', {}, 'Dados de onde assistir: ', linkExterno('https://www.justwatch.com/', 'JustWatch'), '.')));
+      criar('p', {}, 'Dados de onde assistir: ', linkExterno('https://www.justwatch.com/', 'JustWatch'), '.')),
+    bloco('Versão', versaoCurta),
+    bloco('Sair deste aparelho', 'Apaga daqui o código de acesso e a cópia dos dados. O que já foi enviado continua na planilha.',
+      criar('button', { type: 'button', class: 'botao botao-perigo', onclick: sair }, 'Sair deste aparelho')));
 
   function desenharRecusadas() {
     const lista = app.recusadas();
@@ -83,7 +87,7 @@ export function telaAjustes(app) {
       criar('p', {}, 'O servidor recusou o que está abaixo, e por isso não aparece nas suas séries. Se o motivo for a data, confira o relógio do aparelho.'),
       criar('ul', { class: 'recusadas' }, lista.map((a) => criar('li', {}, descreverRecusada(a, dados.series), criar('small', {}, a.motivo)))),
       criar('button', { type: 'button', class: 'botao', onclick: () => app.tentarRecusadas() }, 'Tentar de novo'),
-      criar('button', { type: 'button', class: 'botao botao-vazado', onclick: () => descartar(lista) }, 'Descartar'));
+      criar('button', { type: 'button', class: 'botao botao-perigo', onclick: () => descartar(lista) }, 'Descartar'));
   }
 
   async function descartar(lista) {
@@ -170,7 +174,7 @@ export function telaAjustes(app) {
     if (await confirmar(aviso, 'Sair')) await app.sair();
   }
 
-  return { elemento, atualizar(novos) { dados = novos; desenharRecusadas(); } };
+  return { elemento, atualizar(novos) { dados = novos; conexao.textContent = `${app.gravacao()}.`; desenharRecusadas(); } };
 }
 
 const bloco = (titulo, texto, ...conteudo) => criar('section', { class: 'bloco' },

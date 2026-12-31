@@ -28,7 +28,7 @@ export function telaBuscar({ buscar, adicionar, avisar }) {
     },
   });
   const mensagem = criar('p', { class: 'mensagem', role: 'status' });
-  const lista = criar('div');
+  const lista = criar('div', { class: 'resultados' });
   const elemento = criar('div', { class: 'busca' },
     criar('h1', { class: 'titulo' }, criar('label', { for: 'busca' }, 'Buscar série')), entrada, mensagem, lista);
 

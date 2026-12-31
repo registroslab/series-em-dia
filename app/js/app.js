@@ -20,7 +20,9 @@ import { cuidarDaVersao } from './versao.js';
 const TEMPO_DESFAZER_MS = 7000;
 
 const tela = document.getElementById('tela');
+const topo = document.getElementById('topo');
 const abas = document.getElementById('abas');
+const linkAjustes = document.getElementById('ajustes');
 const gravacao = document.getElementById('gravacao');
 const caixaAviso = document.getElementById('aviso');
 
@@ -60,6 +62,7 @@ const app = {
   },
   hoje: () => dataDeHoje(),
   pendentes: () => sincronia.situacao().pendentes + sincronia.situacao().recusadas,
+  gravacao: () => textoGravacao(sincronia.situacao()),
   recusadas: armazem.lerRecusadas,
   tentarRecusadas: () => sincronia.tentarRecusadas(),
   descartarRecusadas: (chaves) => sincronia.descartarRecusadas(chaves),
@@ -135,12 +138,16 @@ function desenhar() {
   if (!credenciais || situacao.estado === 'acesso_negado') return abrirEntrada();
   if (naEntrada) return undefined;
   mostrarGravacao(situacao);
+  topo.hidden = false;
   abas.hidden = false;
 
   if (Object.hasOwn(ABAS, rota)) abaAtual = rota;
-  if (rota === 'notas' || rota === 'ajustes' || rota.startsWith('retrospectiva/')) abaAtual = 'resumo';
+  if (rota === 'notas' || rota.startsWith('retrospectiva/')) abaAtual = 'resumo';
+  const emAjustes = rota === 'ajustes';
+  if (emAjustes) linkAjustes.setAttribute('aria-current', 'page');
+  else linkAjustes.removeAttribute('aria-current');
   for (const aba of abas.children) {
-    if (aba.hash === `#/${abaAtual}`) aba.setAttribute('aria-current', rota === abaAtual ? 'page' : 'true');
+    if (!emAjustes && aba.hash === `#/${abaAtual}`) aba.setAttribute('aria-current', rota === abaAtual ? 'page' : 'true');
     else aba.removeAttribute('aria-current');
   }
 
@@ -178,8 +185,8 @@ function abrirEntrada() {
   if (naEntrada) return;
   naEntrada = true;
   rotaAberta = null;
+  topo.hidden = true;
   abas.hidden = true;
-  gravacao.hidden = true;
   caixaAviso.replaceChildren();
   tela.replaceChildren(telaEntrada({
     url: credenciais?.url,
@@ -195,7 +202,7 @@ function abrirEntrada() {
   }));
 }
 
-function mostrarGravacao({ estado, pendentes, recusadas }) {
+function textoGravacao({ estado, pendentes, recusadas }) {
   const quantas = pendentes === 1 ? '1 pendente' : `${pendentes} pendentes`;
   const textos = {
     salvo: 'Salvo',
@@ -204,8 +211,11 @@ function mostrarGravacao({ estado, pendentes, recusadas }) {
     sem_conexao: pendentes ? `Sem conexão (${quantas})` : 'Sem conexão',
     erro: pendentes ? `Servidor com problema (${quantas})` : 'Não foi possível atualizar',
   };
-  gravacao.hidden = false;
-  const texto = textos[estado] + (recusadas ? ` · ${recusadas} em Ajustes` : '');
+  return textos[estado] + (recusadas ? ` · ${recusadas} em Ajustes` : '');
+}
+
+function mostrarGravacao(situacao) {
+  const texto = textoGravacao(situacao);
   if (gravacao.textContent !== texto) gravacao.textContent = texto;
 }
 

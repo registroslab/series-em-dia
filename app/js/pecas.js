@@ -50,7 +50,7 @@ export function confirmar(texto, acao) {
       criar('p', {}, texto),
       criar('div', { class: 'botoes' },
         criar('button', { type: 'button', class: 'botao botao-vazado', onclick: () => janela.close('nao') }, 'Cancelar'),
-        criar('button', { type: 'button', class: 'botao', onclick: () => janela.close('sim') }, acao)));
+        criar('button', { type: 'button', class: 'botao botao-perigo', onclick: () => janela.close('sim') }, acao)));
     janela.addEventListener('close', () => {
       janela.remove();
       resolver(janela.returnValue === 'sim');

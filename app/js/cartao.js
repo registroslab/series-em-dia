@@ -11,12 +11,12 @@ const ESPACO = 48;
 const ESPERA_LETRA_MS = 3000;
 const LINHAS_POR_VALOR = 2;
 
-// "condensed" é a largura de 75%.
+// Archivo, aqui, é só a condensada em peso 800: a que o app guarda.
 const FONTES = {
-  titulo: (px) => `650 ${px}px Archivo, system-ui, sans-serif`,
-  grande: (px) => `850 condensed ${px}px Archivo, system-ui, sans-serif`,
-  rotulo: (px) => `400 ${px}px Archivo, system-ui, sans-serif`,
-  valor: (px) => `750 ${px}px Archivo, system-ui, sans-serif`,
+  titulo: (px) => `600 ${px}px Figtree, system-ui, sans-serif`,
+  grande: (px) => `800 ${px}px Archivo, system-ui, sans-serif`,
+  rotulo: (px) => `400 ${px}px Figtree, system-ui, sans-serif`,
+  valor: (px) => `700 ${px}px Figtree, system-ui, sans-serif`,
 };
 
 /**

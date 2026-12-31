@@ -11,14 +11,16 @@ const EM_DESENVOLVIMENTO = VERSAO.endsWith('_LOCAL');
 // Outros sites do mesmo usuário em github.io dividem o espaço: só mexer nos nomes com este prefixo.
 const PREFIXO = 'series-em-dia:';
 const CACHE_APP = `${PREFIXO}app:${VERSAO}`;
-const CACHE_LETRA = `${PREFIXO}letra`;
-const SITES_DA_LETRA = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 // Um teste confere se a lista tem todos os arquivos de app/.
 const ARQUIVOS = [
   'index.html',
   'estilo.css',
   'manifest.webmanifest',
+  'fontes/archivo-condensada.woff2',
+  'fontes/figtree.woff2',
+  'fontes/licenca-archivo.txt',
+  'fontes/licenca-figtree.txt',
   'icones/apple-touch-icon.png',
   'icones/favicon-32.png',
   'icones/icone-192.png',
@@ -78,7 +80,7 @@ async function guardarVersao() {
 async function assumir() {
   const nomes = await caches.keys();
   await Promise.all(nomes
-    .filter((nome) => nome.startsWith(PREFIXO) && nome !== CACHE_APP && nome !== CACHE_LETRA)
+    .filter((nome) => nome.startsWith(PREFIXO) && nome !== CACHE_APP)
     .map((nome) => caches.delete(nome)));
   await self.clients.claim();
 }
@@ -87,7 +89,6 @@ async function assumir() {
 function responder(pedido) {
   if (pedido.method !== 'GET') return undefined;
   const url = new URL(pedido.url);
-  if (SITES_DA_LETRA.includes(url.origin)) return buscarLetra(url.href);
   const limpo = url.origin + url.pathname;
   const chave = limpo === self.registration.scope ? endereco('index.html') : limpo;
   return ARQUIVOS.some((arquivo) => endereco(arquivo) === chave) ? buscarArquivo(pedido, chave) : undefined;
@@ -103,13 +104,4 @@ async function buscarArquivo(pedido, chave) {
     }
   }
   return (await cache.match(chave)) ?? fetch(pedido);
-}
-
-async function buscarLetra(href) {
-  const cache = await caches.open(CACHE_LETRA);
-  const guardada = await cache.match(href);
-  if (guardada) return guardada;
-  const resposta = await fetch(href, { mode: 'cors', credentials: 'omit' });
-  if (resposta.ok) await cache.put(href, resposta.clone());
-  return resposta;
 }

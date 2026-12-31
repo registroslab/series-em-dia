@@ -17,7 +17,8 @@ Responda e escreva o código (nomes, comentários, textos da tela, commits) em p
 | Telas, regras e cálculos | `docs/especificacao.md` |
 | Abas, colunas e contrato da API | `docs/dados-e-api.md` |
 | Chamadas ao TMDB, créditos, limites | `docs/tmdb.md` |
-| Cores, fonte, medidas | `docs/design.md` |
+| Identidade comum aos três apps "em Dia" (vale sobre o `design.md`) | `docs/identidade-visual.md` |
+| Cores por série, escala de notas, retrospectiva e ícone | `docs/design.md` |
 | Ordem do trabalho e critérios de aceite | `docs/plano.md` |
 
 `docs/telas/` tem as imagens aprovadas. `docs/prototipo/prototipo-D.dc.html` é o código do protótipo: use como referência de layout e de regra, não copie a estrutura (depende de um runtime que não existe aqui) nem os dados fictícios.

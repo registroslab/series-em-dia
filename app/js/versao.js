@@ -1,5 +1,9 @@
 // Instala o sw.js e cuida da troca de versão.
 
+// A publicação troca este texto pelo código do commit, como no sw.js.
+const VERSAO = 'VERSAO_LOCAL';
+export const versaoCurta = VERSAO.endsWith('_LOCAL') ? 'neste computador' : VERSAO.slice(0, 10);
+
 /** `aoHaverNova(trocar)` é chamado quando uma versão nova está pronta. `trocar()` reabre o app já nela. */
 export async function cuidarDaVersao(aoHaverNova) {
   if (!('serviceWorker' in navigator)) return;

@@ -58,7 +58,9 @@ export function telaEntrada({ url = '', aviso = '', aoEntrar }) {
   }
 
   return criar('form', { class: 'entrada', novalidate: true, onsubmit: entrar },
-    criar('h1', { class: 'titulo' }, 'Séries em Dia'),
+    criar('div', { class: 'entrada-topo' },
+      criar('img', { src: 'icones/icone.svg', alt: '', width: 44, height: 44 }),
+      criar('h1', { class: 'titulo' }, 'Séries em Dia')),
     criar('p', {}, 'Informe os dois dados uma vez. Eles ficam guardados só neste aparelho.'),
     criar('label', { class: 'campo' }, 'Endereço da API', campoUrl),
     criar('label', { class: 'campo' }, 'Código de acesso', campoCodigo),

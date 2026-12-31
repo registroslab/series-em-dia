@@ -36,7 +36,6 @@ export function telaResumo() {
         temVistas && revistas(mapa),
         zerarLista(resumo.zerar_lista),
         paradas(resumo.paradas, mapa)),
-      criar('a', { class: 'botao botao-vazado ver-ajustes', href: '#/ajustes' }, 'Ajustes e créditos'),
     ));
   }
 

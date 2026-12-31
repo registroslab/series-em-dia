@@ -29,10 +29,11 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-      # Marca a versão no sw.js: é o que faz o celular perceber que há versão nova. Se a troca não acontecer, não publica.
+      # Marca a versão no sw.js: é o que faz o celular perceber que há versão nova. No versao.js, é o que aparece em Ajustes. Se a troca não acontecer, não publica.
       - run: |
-          sed -i "s/VERSAO_LOCAL/$GITHUB_SHA/" app/sw.js
+          sed -i "s/VERSAO_LOCAL/$GITHUB_SHA/" app/sw.js app/js/versao.js
           grep -q "const VERSAO = '$GITHUB_SHA'" app/sw.js
+          grep -q "const VERSAO = '$GITHUB_SHA'" app/js/versao.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
