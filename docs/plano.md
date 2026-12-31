@@ -30,7 +30,7 @@ Cole o texto de cada fase como está.
 
 - [x] Entrada, Mapa, Próximos, Buscar, Série e Episódio
 - [x] Cópia local, fila de envio e indicador de gravação
-- [ ] Publicação no GitHub Pages por GitHub Actions, só da pasta `app/` (arquivo pronto; falta criar o repositório e ligar o Pages)
+- [x] Publicação no GitHub Pages por GitHub Actions, só da pasta `app/`
 
 **Aceite:** no celular, marcar o próximo episódio leva um toque. Em modo avião, a marcação aparece e é enviada quando a conexão volta. Imagem e nota de episódio não visto ficam escondidas. Nada de sinopse ou trailer.
 
