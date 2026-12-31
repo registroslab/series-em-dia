@@ -18,9 +18,9 @@ Cole o texto de cada fase como está.
 
 > Leia o CLAUDE.md e a seção 5 de docs/especificacao.md. Faça a fase 2: crie app/js/calculos.js até `node --test` passar. Não altere os arquivos de testes/dados. Acrescente testes para os casos que faltam.
 
-- [ ] `calcularResumo(dados)` no formato de `testes/dados/esperado.json`
-- [ ] Situação da série, próximo episódio, estreias, retrospectiva
-- [ ] Testes extras: lista vazia, 29 de fevereiro, episódio futuro, especiais, sem duração, sem data, abandonada, poucos votos, terceira rodada
+- [x] `calcularResumo(dados)` no formato de `testes/dados/esperado.json`
+- [x] Situação da série, próximo episódio, estreias, retrospectiva
+- [x] Testes extras: lista vazia, 29 de fevereiro, episódio futuro, especiais, sem duração, sem data, abandonada, poucos votos, terceira rodada
 
 **Aceite:** testes passando.
 
