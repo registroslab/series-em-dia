@@ -188,6 +188,33 @@ test('TMDB fora do ar: avisa, conta a falha e não estraga a lista', () => {
   assert.deepEqual(ok('carregar').series, antes.series);
 });
 
+test('rotina diária: respeita os intervalos, conta as falhas e para no tempo limite', () => {
+  const { ok, executar, estado, ajustes } = preparar();
+  const casos = { 10: ['Returning Series', 3], 11: ['Returning Series', 2], 12: ['Ended', 89], 13: ['Canceled', 90], 14: ['Returning Series', 9] };
+  const linhas = () => estado.abas.Series.celulas;
+  const coluna = (nome) => linhas()[0].indexOf(nome);
+  for (const [id, [situacao, dias]] of Object.entries(casos)) {
+    ok('adicionar', { serie_id: Number(id) });
+    linhas().at(-1)[coluna('situacao_tmdb')] = situacao;
+    linhas().at(-1)[coluna('catalogo_em')] = new Date(Date.now() - dias * 864e5 + 36e5).toISOString();
+  }
+  ok('removerSerie', { serie_id: 14 });
+  const idade = (id) => Date.now() - Date.parse(linhas().find((l) => l[0] === id)[coluna('catalogo_em')]);
+
+  ajustes.codigo = 500;
+  assert.throws(() => executar('atualizarCatalogoDiario()'), /Falhas: 2/);
+  ajustes.codigo = 200;
+  executar('atualizarCatalogoDiario()');
+  assert.equal(estado.registros.at(-1), 'Atualizadas: 2. Falhas: 0. Para o próximo dia: 0.');
+  assert.deepEqual([10, 11, 12, 13, 14].filter((id) => idade(id) < 6e4), [10, 13]);
+  executar('atualizarCatalogoDiario()');
+  assert.equal(estado.registros.at(-1), 'Atualizadas: 0. Falhas: 0. Para o próximo dia: 0.');
+
+  // Sem tempo sobrando, tudo fica para o dia seguinte.
+  executar('CONFIG.TEMPO_MAXIMO_MS = -1');
+  assert.deepEqual(ok('atualizarCatalogo', {}), { atualizadas: 0, falhas: 0, pendentes: 4 });
+});
+
 test('removerSerie esconde; adicionar de novo recupera o histórico', () => {
   const { ok, falha, item } = preparar();
   ok('adicionar', { serie_id: 10 });

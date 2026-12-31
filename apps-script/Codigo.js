@@ -1,6 +1,6 @@
 /**
  * Séries em Dia: API
- * Versão 1.0.0
+ * Versão 1.1.0
  *
  * Web app que lê e grava na planilha do usuário e consulta o TMDB.
  * Contrato em docs/dados-e-api.md.
@@ -9,6 +9,7 @@
  * Validacao e Manutencao (funções para executar no editor).
  *
  * Histórico
+ * 1.1.0 (2026-12-30): atualização diária do catálogo.
  * 1.0.0 (2026-12-30): planilha, código de acesso, diagnóstico e ações da API.
  */
 
@@ -30,6 +31,9 @@ const CONFIG = {
   },
   ESPERA_TRAVA_MS: 20000,
   TEMPO_MAXIMO_MS: 270000,
+  // De quantos em quantos dias a rotina diária renova cada série.
+  DIAS_EM_ANDAMENTO: 3,
+  DIAS_ENCERRADA: 90,
   MAX_ELENCO: 15,
   MAX_CONVIDADOS: 20,
   MAX_RESULTADOS: 20,

@@ -4,6 +4,29 @@
  * Nunca altera os campos do usuário nem a aba Visualizacoes.
  */
 
+/**
+ * Rotina do gatilho diário, de madrugada. O registro leva só contagens.
+ * Se nenhuma série puder ser atualizada, termina com erro para o Google avisar por e-mail.
+ */
+function atualizarCatalogoDiario() {
+  const series = lerTabela_(abrirPlanilha_(), 'Series').linhas.filter(precisaAtualizar_);
+  const contagem = atualizarSeries_(series);
+  const resumo = 'Atualizadas: ' + contagem.atualizadas + '. Falhas: ' + contagem.falhas
+    + '. Para o próximo dia: ' + contagem.pendentes + '.';
+  console.log(resumo);
+  if (contagem.falhas && !contagem.atualizadas) throw new Error('Nenhuma série foi atualizada. ' + resumo);
+}
+
+function precisaAtualizar_(serie) {
+  if (serie.removida_em) return false;
+  const ultima = Date.parse(serie.catalogo_em);
+  if (isNaN(ultima)) return true;
+  const encerrada = serie.situacao_tmdb === 'Ended' || serie.situacao_tmdb === 'Canceled';
+  const dias = encerrada ? CONFIG.DIAS_ENCERRADA : CONFIG.DIAS_EM_ANDAMENTO;
+  // Meio dia de folga: o gatilho não roda sempre no mesmo minuto.
+  return Date.now() - ultima >= (dias - 0.5) * 24 * 60 * 60 * 1000;
+}
+
 /** Atualiza as séries recebidas, das mais antigas para as mais novas, até acabar o tempo. */
 function atualizarSeries_(series) {
   const inicio = Date.now();

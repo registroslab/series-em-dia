@@ -7,10 +7,10 @@ Cole o texto de cada fase como está.
 
 > Leia o CLAUDE.md, docs/dados-e-api.md e docs/tmdb.md. Vamos fazer a fase 1 do docs/plano.md. Antes de escrever código, apresente o plano e me guie nos passos manuais (clasp, planilha, propriedades). Confirme os campos do TMDB com uma chamada real antes de fixar os nomes.
 
-- [ ] `appsscript.json` com fuso America/Fortaleza e só as permissões necessárias
-- [ ] `prepararPlanilha()`, `gerarAcesso()`, `diagnosticar()`
-- [ ] Todas as ações da API
-- [ ] Atualização diária do catálogo
+- [x] `appsscript.json` com fuso America/Fortaleza e só as permissões necessárias
+- [x] `prepararPlanilha()`, `gerarAcesso()`, `diagnosticar()`
+- [x] Todas as ações da API
+- [x] Atualização diária do catálogo
 
 **Aceite:** `diagnosticar()` sem erro. Buscar, adicionar, marcar, desmarcar e rever funcionam por um teste no terminal. Código errado devolve `ACESSO_NEGADO`. Repetir `marcar` com o mesmo `id` não duplica. Nenhum segredo no `git diff`.
 
@@ -55,9 +55,9 @@ Cole o texto de cada fase como está.
 
 - Nome do app: **Séries em Dia**. Repositório e pasta: `series-em-dia`.
 - Ícone: TV com visto, fundo azul. Pronto em `app/icones/`.
+- Atualização diária sem a `MonitorLog`: as contagens ficam no registro de execuções do Apps Script.
 
 ## Decisões em aberto
 
 1. Plano do GitHub: no gratuito, o Pages exige repositório público. O histórico continua protegido na planilha.
-2. Uso da `MonitorLog` nesta conta Google e o nome da automação.
-3. Cadastro do que já foi visto: pela tela, com "Não lembro", ou importando uma lista.
+2. Cadastro do que já foi visto: pela tela, com "Não lembro", ou importando uma lista.
