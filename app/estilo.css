@@ -223,6 +223,7 @@ main { padding: 16px var(--margem) calc(var(--altura-abas) + 84px); }
 .serie-topo > div { min-width: 0; }
 .serie-nome { font-size: 18px; line-height: 1.12; font-weight: 700; overflow-wrap: break-word; }
 .serie-situacao { padding-top: 2px; font-size: 14px; color: var(--suave); }
+.mensagem.paradas { font-size: 16px; }
 .marcar {
   flex: none;
   display: flex;

@@ -1,14 +1,15 @@
 /**
  * Séries em Dia: API
- * Versão 1.1.0
+ * Versão 1.2.0
  *
  * Web app que lê e grava na planilha do usuário e consulta o TMDB.
  * Contrato em docs/dados-e-api.md.
  *
  * Arquivos: Codigo (entrada e configuração), Acoes, Catalogo, Tmdb, Planilha,
- * Validacao e Manutencao (funções para executar no editor).
+ * Validacao, Manutencao e Copia (funções para executar no editor).
  *
  * Histórico
+ * 1.2.0 (2026-12-31): cópia semanal da planilha.
  * 1.1.0 (2026-12-30): atualização diária do catálogo.
  * 1.0.0 (2026-12-30): planilha, código de acesso, diagnóstico e ações da API.
  */

@@ -95,3 +95,8 @@ Todo texto vindo da API entra na tela com `textContent`, nunca `innerHTML`.
 - Séries em andamento: a cada 3 dias. Encerradas: a cada 90 dias. Sempre as mais antigas primeiro.
 - Parar antes de 5 minutos de execução e continuar no dia seguinte.
 - Falha numa série não interrompe as outras. No fim, registrar as contagens e quantas falharam.
+
+`copiarPlanilhaSemanal()`, no domingo de madrugada, ligada por `ativarCopiaSemanal()`:
+- Copia a planilha para uma pasta particular do Drive e guarda as 8 últimas.
+- Só manda para a lixeira cópias que ela criou (IDs na propriedade `COPIAS_IDS`; a pasta fica em `COPIAS_PASTA_ID`).
+- Precisa das permissões de Drive e de gatilhos, declaradas em `appsscript.json`.

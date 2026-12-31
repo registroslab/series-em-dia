@@ -102,6 +102,7 @@ export function montarMapa(dados) {
       serie_id: s.serie_id,
       nome: s.nome,
       situacao: s.situacao,
+      parada: estaParada(s, dados.hoje),
       rodada: s.rodada,
       exibidos: s.exibidos,
       faltam: s.pendentes.length,
@@ -451,11 +452,16 @@ function melhoresEpisodios(vistas) {
     .sort((a, b) => b.episodioTmdb.nota_tmdb - a.episodioTmdb.nota_tmdb || compararEpisodio(a, b));
 }
 
+/** Em Assistindo e sem episódio visto há mais de 30 dias. Sem data nenhuma, não conta como parada. */
+function estaParada(serie, hoje) {
+  return serie.situacao === SITUACAO.ASSISTINDO && Boolean(serie.ultimaData)
+    && diasEntre(serie.ultimaData, hoje) > CONFIG.DIAS_PARADA;
+}
+
 function listarParadas({ hoje, series }) {
   return series
-    .filter((s) => s.situacao === SITUACAO.ASSISTINDO && s.ultimaData)
+    .filter((s) => estaParada(s, hoje))
     .map((s) => ({ serie: s.nome, dias: diasEntre(s.ultimaData, hoje) }))
-    .filter((s) => s.dias > CONFIG.DIAS_PARADA)
     .sort((a, b) => b.dias - a.dias);
 }
 

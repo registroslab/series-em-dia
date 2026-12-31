@@ -1,6 +1,6 @@
 // Mapa: onde eu parei em cada série.
 
-import { SITUACAO, montarMapa } from '../calculos.js';
+import { CONFIG, SITUACAO, montarMapa } from '../calculos.js';
 import { criar, criarOrdemFixa, iconeVisto, imagemTmdb, manterFoco, pintar } from '../dom.js';
 
 const MAX_TEMPORADAS = 4;
@@ -15,6 +15,7 @@ const FILTROS = [
 export function telaMapa({ aoMarcar }) {
   let filtro = 'assistindo';
   const ordem = criarOrdemFixa();
+  let paradas = null;
   let dadosAtuais;
   const posters = new Map();
   const filtros = criar('div', { class: 'filtros', role: 'group', 'aria-label': 'Filtrar séries' });
@@ -22,16 +23,22 @@ export function telaMapa({ aoMarcar }) {
   const rodape = criar('div');
   const elemento = criar('div', {}, criar('h1', { class: 'titulo' }, 'Onde eu parei'), filtros, lista, rodape);
 
+  function soltar() {
+    ordem.soltar();
+    paradas = null;
+  }
+
   function escolher(id) {
     filtro = id;
-    ordem.soltar();
+    soltar();
     atualizar(dadosAtuais);
   }
 
   function atualizar(dados) {
     dadosAtuais = dados;
-    // A ordem só muda ao abrir a tela ou trocar o filtro.
+    // A ordem e o grupo das paradas só mudam ao abrir a tela ou trocar o filtro: marcar não tira a série do lugar.
     const mapa = ordem.aplicar(montarMapa(dados));
+    if (!paradas && mapa.length) paradas = new Set(mapa.filter((s) => s.parada).map((s) => s.serie_id));
     manterFoco(elemento, () => desenhar(dados, mapa));
   }
 
@@ -50,7 +57,12 @@ export function telaMapa({ aoMarcar }) {
 
     const catalogo = new Map(dados.series.map((s) => [s.serie_id, s]));
     const visiveis = doFiltro(FILTROS.find((f) => f.id === filtro));
-    lista.replaceChildren(...visiveis.map((s) => cartao(s, catalogo.get(s.serie_id))));
+    const desenharCartao = (s) => cartao(s, catalogo.get(s.serie_id));
+    const emPausa = filtro === 'assistindo' ? visiveis.filter((s) => paradas.has(s.serie_id)) : [];
+    lista.replaceChildren(...visiveis.filter((s) => !emPausa.includes(s)).map(desenharCartao));
+    if (emPausa.length) {
+      lista.append(criar('h2', { class: 'mensagem paradas' }, `Paradas há mais de ${CONFIG.DIAS_PARADA} dias (${emPausa.length})`), ...emPausa.map(desenharCartao));
+    }
     if (filtro === abandonadas.id && visiveis.length) lista.prepend(criar('h2', { class: 'mensagem' }, 'Abandonadas'));
     if (!visiveis.length) {
       lista.append(criar('p', { class: 'mensagem' }, mapa.length
@@ -90,7 +102,7 @@ export function telaMapa({ aoMarcar }) {
     return no;
   }
 
-  return { elemento, atualizar, abrir: ordem.soltar };
+  return { elemento, atualizar, abrir: soltar };
 }
 
 function descrever(serie, catalogo) {

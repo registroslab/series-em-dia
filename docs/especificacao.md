@@ -45,6 +45,7 @@ Episódio sem data de exibição, ou com data futura, não pode ser marcado e n�
 - Botão com o próximo episódio ("T3 E5 ✓") marca com a data de hoje. Mostrar "Desfazer" por alguns segundos.
 - Temporadas longas (mais de 10 episódios) quebram em mais linhas, sem rolagem lateral. Acima de 4 temporadas, mostrar só a atual e um resumo das anteriores.
 - Ordem: último episódio visto primeiro.
+- Em Assistindo, as paradas há mais de 30 dias (mesma regra do Resumo) vão para um grupo com título próprio, no fim da lista. A contagem do filtro continua a soma das duas. Marcar um episódio não tira a série do lugar na hora: o grupo é refeito ao abrir a tela ou trocar o filtro.
 
 ### Próximos (`telas/02-proximos.png`)
 - **Para assistir agora**: próximo episódio de cada série em Assistindo, com botão de marcar.

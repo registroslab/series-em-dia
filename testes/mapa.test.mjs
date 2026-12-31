@@ -39,3 +39,13 @@ test('mapa: última vista primeiro; no mesmo dia, a marcada por último; sem vis
   }).map((s) => s.serie_id);
   assert.deepEqual(ordem, [3, 2, 1, 5, 4]);
 });
+
+test('mapa: parada é a que está em Assistindo há mais de 30 dias sem episódio', () => {
+  const series = [serie(1), serie(2), serie(3), serie(4, { abandonada: true }), serie(5)];
+  const mapa = montar({
+    series,
+    episodios: series.flatMap((s) => [ep(s.serie_id, 1, 1), ...(s.serie_id === 5 ? [] : [ep(s.serie_id, 1, 2)])]),
+    visualizacoes: [vista(1, 1, 1, '2026-11-29'), vista(2, 1, 1, '2026-11-30'), vista(3, 1, 1, ''), vista(4, 1, 1, '2026-01-01'), vista(5, 1, 1, '2026-01-01')],
+  });
+  assert.deepEqual(mapa.filter((s) => s.parada).map((s) => s.serie_id), [1]);
+});
