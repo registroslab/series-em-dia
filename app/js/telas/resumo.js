@@ -2,7 +2,7 @@
 // As contas vêm prontas de calculos.js; aqui só se escolhe o texto e o tamanho das barras.
 
 import { calcularResumo, detalharPeriodo, emDiasEHoras, listarSemDuracao, montarMapa, ordenarMapa } from '../calculos.js';
-import { criar, manterFoco, pintar } from '../dom.js';
+import { criar, criarSvg, manterFoco, pintar } from '../dom.js';
 import { MESES, contar, decimal, horas, nomePais } from '../formatos.js';
 import { listaMelhores } from '../pecas.js';
 
@@ -29,7 +29,7 @@ export function telaResumo() {
     const anoAtual = Number(dados.hoje.slice(0, 4));
     const temVistas = resumo.total.visualizacoes > 0;
     manterFoco(elemento, () => elemento.replaceChildren(
-      criar('div', { class: 'resumo-topo' }, topo(resumo.total), temVistas && comparacao(resumo, anoAtual)),
+      criar('div', { class: 'resumo-topo' }, topo(resumo.total), temVistas && comparacao(resumo, anoAtual), retrospectivas(resumo, anoAtual)),
       ...(temVistas ? periodo(resumo, mapa, anoAtual) : []),
       criar('div', { class: 'grade-paineis' },
         temVistas && melhores(resumo.top10),
@@ -100,6 +100,14 @@ export function telaResumo() {
         medir(criar('i'), porMes[anoAtual][i], maior)), mes))),
       criar('p', { class: 'mes-valores', role: 'status' }, texto(escolhido)),
     ];
+  }
+
+  /** O ano mais recente com dados ganha o destaque: em janeiro, ainda pode ser o anterior. */
+  function retrospectivas(resumo, anoAtual) {
+    const anos = [anoAtual, anoAtual - 1].filter((ano) => resumo.periodo[ano]);
+    return anos.length > 0 && criar('div', { class: 'retrospectivas' }, anos.map((ano, i) => criar('a', { href: `#/retrospectiva/${ano}` },
+      i ? `Rever a de ${ano}` : `Ver a retrospectiva de ${ano}`,
+      criarSvg('M3 11h15M12 5l6 6-6 6', { width: 16, height: 16, 'stroke-width': 2.4 }))));
   }
 
   function periodo(resumo, mapa, anoAtual) {

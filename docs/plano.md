@@ -48,6 +48,9 @@ Cole o texto de cada fase como está.
 
 > Leia o CLAUDE.md, docs/especificacao.md e docs/design.md e veja as imagens 05 e 06 em docs/telas. Faça a fase 5: retrospectiva e compartilhamento do cartão final.
 
+- [x] Botões no Resumo e as oito telas
+- [x] Cartão final em imagem 1080 × 1920, com compartilhamento ou download
+
 **Aceite:** no celular, "Compartilhar" abre as opções do aparelho com a imagem. Nomes longos não estouram a tela.
 
 ## Fase 6. Instalar no celular e revisão

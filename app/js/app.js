@@ -12,6 +12,7 @@ import { telaMapa } from './telas/mapa.js';
 import { telaNotas } from './telas/notas.js';
 import { telaProximos } from './telas/proximos.js';
 import { telaResumo } from './telas/resumo.js';
+import { telaRetrospectiva } from './telas/retrospectiva.js';
 import { telaSerie } from './telas/serie.js';
 
 const TEMPO_DESFAZER_MS = 7000;
@@ -80,6 +81,10 @@ function abrirRota(rota, dados) {
   if (rota === 'notas') return telaNotas(app);
   const [pagina, ...numeros] = rota.split('/');
   const [serieId, temporada, episodio] = numeros.map(Number);
+  if (pagina === 'retrospectiva') {
+    const retrospectiva = telaRetrospectiva(Number(numeros[0]), app);
+    return retrospectiva.existe(dados) ? retrospectiva : telaMensagem('Não há nada com data nesse ano para a retrospectiva.');
+  }
   let aberta = null;
   if (pagina === 'serie') aberta = telaSerie(serieId, app);
   if (pagina === 'episodio') aberta = telaEpisodio({ serie_id: serieId, temporada, episodio }, app);
@@ -101,7 +106,7 @@ function desenhar() {
   abas.hidden = false;
 
   if (Object.hasOwn(ABAS, rota)) abaAtual = rota;
-  if (rota === 'notas') abaAtual = 'resumo';
+  if (rota === 'notas' || rota.startsWith('retrospectiva/')) abaAtual = 'resumo';
   for (const aba of abas.children) {
     if (aba.hash === `#/${abaAtual}`) aba.setAttribute('aria-current', rota === abaAtual ? 'page' : 'true');
     else aba.removeAttribute('aria-current');

@@ -424,6 +424,9 @@ body:has(.capa) .gravacao { padding: 4px 8px; border-radius: 4px; background: va
 .meses button[aria-pressed="true"] { font-weight: 800; }
 .meses button[aria-pressed="true"] > span { background: #BFD0DD; }
 .mes-valores { padding-top: 8px; font-size: 15px; font-weight: 650; }
+.retrospectivas { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
+.retrospectivas a { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border: 2px solid var(--texto); border-radius: 4px; color: inherit; font-weight: 700; text-decoration: none; }
+.retrospectivas a:first-child { min-height: 60px; border-color: var(--alerta); background: var(--alerta); color: #FFF; font-size: 19px; font-weight: 800; }
 .periodos { margin-bottom: 22px; }
 .periodos button { height: 46px; font-size: 16px; }
 .medida { padding: 7px 0; }
@@ -465,6 +468,41 @@ body:has(.capa) .gravacao { padding: 4px 8px; border-radius: 4px; background: va
 .nota-2 { background: #80A4C1; }
 .nota-3 { background: #3F6E96; color: #FFF; }
 .nota-4 { background: var(--texto); color: #FFF; }
+
+/* Retrospectiva: cobre a tela toda */
+body:has(.retro) :is(.abas, .gravacao) { display: none; }
+body:has(.retro) .aviso { z-index: 4; bottom: calc(168px + env(safe-area-inset-bottom)); }
+body:has(.retro) .aviso-caixa { border: 2px solid #FFF; }
+.retro { position: fixed; z-index: 3; inset: 0; overflow: hidden auto; background: var(--cor); color: #FFF; }
+.retro :focus-visible { outline-color: #FFF; }
+.retro-coluna {
+  display: flex;
+  flex-direction: column;
+  max-width: 560px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: calc(20px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+}
+.retro-marcas { display: flex; gap: 4px; }
+.retro-marcas i { flex: 1; height: 5px; background: #FFF; opacity: .4; }
+.retro-marcas .vista { opacity: 1; }
+.retro-topo { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; }
+.retro-topo h1 { font-size: 16px; font-weight: 700; }
+.retro-topo button { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; font-weight: 700; }
+.retro-conteudo { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding: 16px 0; }
+.retro-titulo { padding-bottom: 14px; font-size: 22px; line-height: 1.25; font-weight: 650; }
+.retro-grande { font-size: 66px; line-height: .9; font-weight: 850; font-stretch: 75%; }
+.retro-grande.partir { overflow-wrap: anywhere; }
+.retro-texto { padding-top: 18px; font-size: 19px; line-height: 1.4; overflow-wrap: anywhere; }
+.retro-lista { margin: 18px 0 0; }
+.retro-lista div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--nao-visto); }
+.retro-lista dt { flex: none; }
+.retro-lista dd { min-width: 0; margin: 0; font-size: 20px; line-height: 1.15; font-weight: 750; text-align: right; overflow-wrap: anywhere; }
+.retro-botoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.retro-botoes button { flex: 1; height: 56px; padding: 0 8px; border: 2px solid #FFF; border-radius: 4px; background: none; font-size: 17px; font-weight: 750; }
+.retro-botoes .maior { flex-grow: 2; }
+.retro-botoes .largo { flex: 1 0 100%; }
+.retro-botoes .cheio { background: #FFF; color: var(--texto); }
 
 /* Computador: abas no topo e Mapa em colunas */
 @media (min-width: 800px) {
