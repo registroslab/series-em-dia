@@ -40,6 +40,32 @@ export function imagemTmdb(caminho, tamanho, largura, altura) {
   return imagem;
 }
 
+// Um toque duplo sem querer chega como dois toques seguidos no mesmo botão.
+export const TEMPO_ENTRE_TOQUES_MS = 500;
+
+/** `repetido(chave)` diz se o mesmo botão acabou de ser tocado. Botões diferentes podem ser tocados em sequência rápida. */
+export function criarFiltroDeToque(agora = Date.now) {
+  let ultima = null;
+  let quando = 0;
+  return function repetido(chave) {
+    const momento = agora();
+    if (chave === ultima && momento - quando < TEMPO_ENTRE_TOQUES_MS) return true;
+    ultima = chave;
+    quando = momento;
+    return false;
+  };
+}
+
+/** Entrega um arquivo gerado no aparelho, pelos downloads do navegador. */
+export function baixarArquivo(conteudo, nome) {
+  const endereco = URL.createObjectURL(conteudo);
+  const link = criar('a', { href: endereco, download: nome });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(endereco), 60000);
+}
+
 /** Redesenha parte da tela sem perder o foco do teclado: os botões são reconhecidos por data-foco. */
 export function manterFoco(raiz, redesenhar) {
   const foco = raiz.contains(document.activeElement) ? document.activeElement.dataset.foco : null;

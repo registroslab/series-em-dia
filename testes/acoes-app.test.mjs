@@ -24,6 +24,7 @@ async function preparar() {
   api.executar('prepararPlanilha()');
   let copia = null;
   let fila = [];
+  let recusadas = [];
   const recusas = [];
   const s = criarSincronia({
     chamar: async (acao, dados) => {
@@ -33,6 +34,7 @@ async function preparar() {
     },
     armazem: {
       lerFila: () => structuredClone(fila), mudarFila: (f) => { fila = structuredClone(f(structuredClone(fila))); },
+      lerRecusadas: () => structuredClone(recusadas), mudarRecusadas: (f) => { recusadas = structuredClone(f(structuredClone(recusadas))); },
       lerCopia: async () => structuredClone(copia), salvarCopia: async (d) => { copia = structuredClone(d); },
     },
     aoMudar() {}, aoRecusar: (e) => recusas.push(e.message), agendar() {},

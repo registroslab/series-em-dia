@@ -5,7 +5,7 @@
 import { aplicarAcao, idsTrocados, incorporarSerie, trocarIds } from './dados.js';
 
 const ESPERAS_MS = [5000, 15000, 60000];
-// Repetir não resolve: o servidor recusou o conteúdo.
+// Repetir na hora não resolve: o servidor recusou o conteúdo. A ação sai da fila, para não travar as outras, e fica guardada.
 const RECUSAS = ['DADOS_INVALIDOS', 'NAO_ENCONTRADO'];
 
 export function criarSincronia({ chamar, armazem, aoMudar, aoRecusar, comTrava = (funcao) => funcao(), agendar = setTimeout }) {
@@ -45,6 +45,10 @@ export function criarSincronia({ chamar, armazem, aoMudar, aoRecusar, comTrava =
   }
 
   function desfazerMarcacao(marcacao) {
+    if (armazem.lerRecusadas().some((a) => a.chave === marcacao.chave)) {
+      tirarRecusadas([marcacao.chave]);
+      return;
+    }
     // Só sai da fila sem avisar o servidor se nunca houve tentativa: a resposta pode ter se perdido no caminho.
     if (armazem.lerFila().some((a) => a.chave === marcacao.chave && !a.tentada)) {
       armazem.mudarFila((fila) => fila.filter((a) => a.chave !== marcacao.chave));
@@ -55,6 +59,21 @@ export function criarSincronia({ chamar, armazem, aoMudar, aoRecusar, comTrava =
       && v.episodio === item.episodio && v.rodada === item.rodada;
     const ids = marcacao.dados.itens.map((item) => dados().visualizacoes.find(mesma(item))?.id).filter(Boolean);
     if (ids.length) registrar('desmarcar', { ids });
+  }
+
+  function tirarRecusadas(chaves) {
+    armazem.mudarRecusadas((lista) => lista.filter((a) => !chaves.includes(a.chave)));
+    aoMudar();
+  }
+
+  /** Voltam para a fila na ordem em que foram feitas. */
+  function tentarRecusadas() {
+    const lista = armazem.lerRecusadas();
+    const chaves = lista.map((a) => a.chave);
+    // Entra na fila antes de sair daqui: se o app fechar no meio, nada se perde.
+    armazem.mudarFila((fila) => [...fila.filter((a) => !chaves.includes(a.chave)), ...lista.map(({ motivo, ...acao }) => acao)]);
+    tirarRecusadas(chaves);
+    return sincronizar();
   }
 
   /** Envia a fila e, se pedido, busca os dados de novo. Nunca rejeita. */
@@ -118,6 +137,7 @@ export function criarSincronia({ chamar, armazem, aoMudar, aoRecusar, comTrava =
       resposta = await chamar(acao.acao, acao.dados);
     } catch (erro) {
       if (!RECUSAS.includes(erro.codigo)) throw erro;
+      armazem.mudarRecusadas((lista) => [...lista.filter((a) => a.chave !== acao.chave), { ...acao, motivo: erro.message }]);
       armazem.mudarFila((fila) => fila.filter((a) => a.chave !== acao.chave));
       querRecarregar = true;
       aoRecusar(erro);
@@ -154,6 +174,8 @@ export function criarSincronia({ chamar, armazem, aoMudar, aoRecusar, comTrava =
     desfazerMarcacao,
     adicionarSerie,
     sincronizar,
-    situacao: () => ({ estado, pendentes: armazem.lerFila().length }),
+    tentarRecusadas,
+    descartarRecusadas: tirarRecusadas,
+    situacao: () => ({ estado, pendentes: armazem.lerFila().length, recusadas: armazem.lerRecusadas().length }),
   };
 }

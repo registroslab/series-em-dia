@@ -1,7 +1,7 @@
 // Página da série: marcar episódios, assistir de novo, dados do usuário e do TMDB.
 
 import { SITUACAO, detalharSerie } from '../calculos.js';
-import { criar, imagemTmdb, manterFoco, pintar } from '../dom.js';
+import { criar, criarFiltroDeToque, imagemTmdb, manterFoco, pintar } from '../dom.js';
 import { contar, dataPorExtenso, horas, juntar, nomePais, notaTmdb, situacaoTmdb } from '../formatos.js';
 import { botaoVoltar, campo, confirmar, estrelas, ficha } from '../pecas.js';
 
@@ -18,6 +18,7 @@ export function telaSerie(serieId, app) {
   let serie;
   let catalogo;
   const comDetalhes = new Set();
+  const repetido = criarFiltroDeToque();
 
   const capa = criar('header', { class: 'capa' });
   const resumo = criar('div', { class: 'serie-resumo' });
@@ -103,10 +104,12 @@ export function telaSerie(serieId, app) {
 
   /** Data para gravar ('' é "não lembro"), ou null depois de avisar que falta escolher. */
   function dataEscolhida() {
-    if (escolha.quando === 'hoje') return dados.hoje;
+    // A página pode ter ficado aberta desde ontem: vale o dia do toque, não o do último desenho.
+    const hoje = app.hoje();
+    if (escolha.quando === 'hoje') return hoje;
     if (escolha.quando === 'nao_lembro') return '';
-    if (escolha.data >= '1900-01-01' && escolha.data <= dados.hoje) return escolha.data;
-    app.avisar(escolha.data > dados.hoje ? 'A data não pode ser futura.' : 'Escolha a data em que você assistiu.');
+    if (escolha.data >= '1900-01-01' && escolha.data <= hoje) return escolha.data;
+    app.avisar(escolha.data > hoje ? 'A data não pode ser futura.' : 'Escolha a data em que você assistiu.');
     entradaData.focus();
     return null;
   }
@@ -141,9 +144,11 @@ export function telaSerie(serieId, app) {
         }, 'Detalhes'),
         (livres.length > 0 || vistas.length > 0) && criar('button', {
           type: 'button', class: 'botao-texto', 'data-foco': `todos-${t}`, 'aria-label': `${livres.length ? 'Marcar' : 'Desmarcar'} todos: ${nome}`,
-          onclick: () => (livres.length
-            ? marcar(livres, `${nome}: ${contar(livres.length, 'episódio marcado', 'episódios marcados')}.`)
-            : app.desmarcar(serieId, vistas, `${nome}: ${contar(vistas.length, 'episódio desmarcado', 'episódios desmarcados')}.`)),
+          onclick: () => {
+            if (repetido(`todos-${t}`)) return;
+            if (livres.length) marcar(livres, `${nome}: ${contar(livres.length, 'episódio marcado', 'episódios marcados')}.`);
+            else app.desmarcar(serieId, vistas, `${nome}: ${contar(vistas.length, 'episódio desmarcado', 'episódios desmarcados')}.`);
+          },
         }, livres.length ? 'Marcar todos' : 'Desmarcar todos')),
       aberta
         ? criar('div', { class: 'lista-episodios' }, lista.map((e) => linhaEpisodio(t, e)))
@@ -162,6 +167,7 @@ export function telaSerie(serieId, app) {
     const visto = estado === 'visto';
     const descricao = `${t ? `Temporada ${t}, episódio` : 'Especial'} ${episodio}`;
     const alternar = () => {
+      if (repetido(`ep-${t}-${episodio}`)) return;
       if (visto) app.desmarcar(serieId, vistasDe(t, episodio), `T${t} E${episodio} desmarcado.`);
       else if (estado === 'futuro') app.avisar('Esse episódio ainda não estreou.');
       else marcar([{ temporada: t, episodio }], `T${t} E${episodio} marcado.`);
@@ -197,6 +203,7 @@ export function telaSerie(serieId, app) {
   }
 
   function reviInteira() {
+    if (repetido('revi')) return;
     const data = dataEscolhida();
     if (data === null) return;
     const exibidos = serie.temporadas.filter((t) => t.temporada > 0)

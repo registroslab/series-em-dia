@@ -1,7 +1,7 @@
 // Página do episódio. Imagem e nota do TMDB ficam escondidas enquanto ele não foi visto.
 
 import { detalharEpisodio } from '../calculos.js';
-import { criar, iconeVisto, imagemTmdb, manterFoco, pintar } from '../dom.js';
+import { criar, criarFiltroDeToque, iconeVisto, imagemTmdb, manterFoco, pintar } from '../dom.js';
 import { dataPorExtenso, notaTmdb } from '../formatos.js';
 import { botaoVoltar, campo, estrelas, ficha } from '../pecas.js';
 
@@ -15,6 +15,7 @@ export function telaEpisodio(codigo, app) {
   let info;
   let imagemAtual;
   const linhas = new Map();
+  const repetido = criarFiltroDeToque();
 
   const imagem = criar('div', { class: 'cena' });
   const cabecalho = criar('div', { class: 'episodio-topo' });
@@ -94,7 +95,7 @@ export function telaEpisodio(codigo, app) {
     else {
       marcacao.replaceChildren(criar('button', {
         type: 'button', class: 'botao botao-marcar', 'data-foco': 'marcar',
-        onclick: () => app.marcar([{ id: crypto.randomUUID(), ...codigo, rodada: detalhe.rodada, data_assistido: dados.hoje }], `${nomeCurto} marcado.`),
+        onclick: () => app.marcar([{ id: crypto.randomUUID(), ...codigo, rodada: detalhe.rodada, data_assistido: app.hoje() }], `${nomeCurto} marcado.`),
       }, iconeVisto(), detalhe.vistas.length ? `Vi hoje pela ${detalhe.rodada}ª vez` : 'Vi hoje'));
     }
   }
@@ -137,7 +138,11 @@ export function telaEpisodio(codigo, app) {
     const elementoLinha = criar('div', { class: 'vez' },
       criar('label', {}, rotulo, entrada), naoLembro, semData,
       criar('button', {
-        type: 'button', class: 'botao-texto', onclick: () => app.desmarcar(codigo.serie_id, [vista], `${nomeCurto} desmarcado.`),
+        type: 'button', class: 'botao-texto',
+        onclick: () => {
+          // A linha some e a de baixo sobe: o segundo toque cairia nela. Por isso a chave é a mesma para todas.
+          if (!repetido('desmarcar')) app.desmarcar(codigo.serie_id, [vista], `${nomeCurto} desmarcado.`);
+        },
       }, 'Desmarcar'));
     return {
       elemento: elementoLinha,

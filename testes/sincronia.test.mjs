@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { criarSincronia } from '../app/js/sincronia.js';
 import { dataDeHoje } from '../app/js/dados.js';
+import { criarFiltroDeToque } from '../app/js/dom.js';
 import { enderecoValido } from '../app/js/api.js';
 
 const erro = (codigo) => Object.assign(new Error(codigo), { codigo });
@@ -11,12 +12,14 @@ const mesmaVista = (a, b) => ['serie_id', 'temporada', 'episodio', 'rodada'].eve
 
 function preparar() {
   const servidor = { vistas: [], removidas: new Set(), chamadas: [], falha: null, perderResposta: false, aoChamar: null };
-  const guardado = { fila: [], copia: null };
+  const guardado = { fila: [], recusadas: [], copia: null };
   const recusas = [];
   const agendados = [];
   const armazem = {
     lerFila: () => structuredClone(guardado.fila),
     mudarFila: (f) => { guardado.fila = structuredClone(f(structuredClone(guardado.fila))); },
+    lerRecusadas: () => structuredClone(guardado.recusadas),
+    mudarRecusadas: (f) => { guardado.recusadas = structuredClone(f(structuredClone(guardado.recusadas))); },
     lerCopia: async () => structuredClone(guardado.copia),
     salvarCopia: async (d) => { guardado.copia = structuredClone(d); },
   };
@@ -57,7 +60,7 @@ test('marcar aparece na hora e sai da fila só depois da resposta', async () => 
   assert.equal(guardado.fila.length, 0);
   assert.equal(guardado.copia.visualizacoes.length, 1);
   assert.equal(servidor.vistas.length, 1);
-  assert.deepEqual(s.situacao(), { estado: 'salvo', pendentes: 0 });
+  assert.deepEqual(s.situacao(), { estado: 'salvo', pendentes: 0, recusadas: 0 });
 });
 
 test('sem conexão: a marcação continua visível, sobrevive a fechar o app e é enviada depois', async () => {
@@ -68,7 +71,7 @@ test('sem conexão: a marcação continua visível, sobrevive a fechar o app e �
   s.registrar('marcar', { itens: [item(1)] });
   s.registrar('marcar', { itens: [item(2)] });
   await s.sincronizar();
-  assert.deepEqual(s.situacao(), { estado: 'sem_conexao', pendentes: 2 });
+  assert.deepEqual(s.situacao(), { estado: 'sem_conexao', pendentes: 2, recusadas: 0 });
   assert.ok(agendados.length > 0);
 
   const reaberto = abrir();
@@ -148,6 +151,52 @@ test('ação recusada sai da fila, avisa e busca os dados de novo', async () => 
   assert.equal(s.dados().visualizacoes.length, 0);
 });
 
+test('ação recusada fica guardada, sobrevive a fechar o app e pode ser enviada de novo', async () => {
+  const { servidor, guardado, abrir } = preparar();
+  const s = abrir();
+  await s.sincronizar({ recarregar: true });
+  servidor.aoChamar = (acao) => { servidor.falha = acao === 'marcar' ? 'DADOS_INVALIDOS' : null; };
+  s.registrar('marcar', { itens: [item(1), item(2)] });
+  await s.sincronizar();
+  assert.deepEqual(s.situacao(), { estado: 'salvo', pendentes: 0, recusadas: 1 });
+  assert.equal(guardado.recusadas[0].motivo, 'DADOS_INVALIDOS');
+
+  const reaberto = abrir();
+  await reaberto.tentarRecusadas();
+  assert.equal(guardado.recusadas.length, 1, 'recusada de novo, não duplica nem some');
+  servidor.aoChamar = () => { servidor.falha = null; };
+  await reaberto.tentarRecusadas();
+  assert.deepEqual(servidor.vistas.map((v) => v.episodio), [1, 2]);
+  assert.deepEqual(reaberto.situacao(), { estado: 'salvo', pendentes: 0, recusadas: 0 });
+});
+
+test('desfazer uma marcação recusada tira ela da lista, e descartar também', async () => {
+  const { servidor, guardado, abrir } = preparar();
+  const s = abrir();
+  await s.sincronizar({ recarregar: true });
+  servidor.aoChamar = (acao) => { servidor.falha = acao === 'marcar' ? 'DADOS_INVALIDOS' : null; };
+  const primeira = s.registrar('marcar', { itens: [item(1)] });
+  await s.sincronizar();
+  s.desfazerMarcacao(primeira);
+  assert.equal(guardado.recusadas.length, 0);
+  s.registrar('marcar', { itens: [item(2)] });
+  await s.sincronizar();
+  s.descartarRecusadas(guardado.recusadas.map((a) => a.chave));
+  assert.equal(s.situacao().recusadas, 0);
+  assert.ok(!servidor.chamadas.includes('desmarcar'));
+});
+
+test('toque duplo: só o segundo toque no mesmo botão é ignorado', () => {
+  let agora = 1000;
+  const repetido = criarFiltroDeToque(() => agora);
+  assert.equal(repetido('ep-1-1'), false);
+  agora += 150;
+  assert.equal(repetido('ep-1-1'), true);
+  assert.equal(repetido('ep-1-2'), false);
+  agora += 600;
+  assert.equal(repetido('ep-1-2'), false);
+});
+
 test('código recusado mantém a fila', async () => {
   const { servidor, abrir } = preparar();
   const s = abrir();
@@ -155,7 +204,7 @@ test('código recusado mantém a fila', async () => {
   servidor.falha = 'ACESSO_NEGADO';
   s.registrar('marcar', { itens: [item(1)] });
   await s.sincronizar();
-  assert.deepEqual(s.situacao(), { estado: 'acesso_negado', pendentes: 1 });
+  assert.deepEqual(s.situacao(), { estado: 'acesso_negado', pendentes: 1, recusadas: 0 });
 });
 
 test('hoje segue o fuso de Fortaleza', () => {

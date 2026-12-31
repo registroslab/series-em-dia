@@ -1,0 +1,46 @@
+// Instala o sw.js e cuida da troca de versão.
+
+/** `aoHaverNova(trocar)` é chamado quando uma versão nova está pronta. `trocar()` reabre o app já nela. */
+export async function cuidarDaVersao(aoHaverNova) {
+  if (!('serviceWorker' in navigator)) return;
+  const trabalhador = navigator.serviceWorker;
+  let trocando = false;
+  trabalhador.addEventListener('controllerchange', () => { if (trocando) location.reload(); });
+
+  let registro;
+  try {
+    registro = await trabalhador.register('sw.js', { updateViaCache: 'none' });
+  } catch (erro) {
+    // Sem isso o app continua funcionando, só não abre sem internet.
+    console.warn('Não foi possível preparar a abertura sem internet.', erro);
+    return;
+  }
+
+  const trocar = () => {
+    // Tirar o foco grava o que estava sendo digitado.
+    document.activeElement?.blur();
+    trocando = true;
+    // Outra janela pode já ter feito a troca.
+    if (registro.waiting) registro.waiting.postMessage('trocar');
+    else location.reload();
+  };
+
+  // Ficou pronta na última vez que o app foi usado: troca já, antes de a pessoa começar a mexer.
+  if (registro.waiting && trabalhador.controller) {
+    trocar();
+    return;
+  }
+  const acompanhar = (novo) => novo?.addEventListener('statechange', () => {
+    // Sem controlador é a primeira instalação, não uma versão nova.
+    if (novo.state === 'installed' && trabalhador.controller) aoHaverNova(trocar);
+  });
+  acompanhar(registro.installing);
+  registro.addEventListener('updatefound', () => acompanhar(registro.installing));
+
+  // Instalado no celular, o app fica dias aberto sem recarregar: confere ao voltar para ele.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (registro.waiting) aoHaverNova(trocar);
+    else registro.update().catch(() => {});
+  });
+}

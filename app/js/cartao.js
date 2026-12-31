@@ -1,7 +1,7 @@
 // Cartão final da retrospectiva como imagem PNG, desenhado no próprio aparelho.
 // Não usa pôster: imagem de outro site impede o navegador de gerar o arquivo.
 
-import { criar } from './dom.js';
+import { baixarArquivo, criar } from './dom.js';
 
 const LARGURA = 1080;
 const ALTURA = 1920;
@@ -128,11 +128,6 @@ export async function compartilharCartao(imagem, nome) {
       console.warn(erro);
     }
   }
-  const endereco = URL.createObjectURL(imagem);
-  const link = criar('a', { href: endereco, download: nome });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(endereco), 60000);
+  baixarArquivo(imagem, nome);
   return 'baixado';
 }

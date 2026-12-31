@@ -448,6 +448,20 @@ body:has(.capa) .gravacao { padding: 4px 8px; border-radius: 4px; background: va
 .linha-serie span { flex: none; font-size: 15px; }
 .falta-total { padding: 8px 0 10px; font-size: 54px; line-height: .9; font-weight: 850; font-stretch: 75%; }
 
+/* Ajustes */
+.ver-ajustes { width: 100%; max-width: 480px; margin-top: 8px; }
+.ajustes { max-width: 560px; }
+.ajustes .titulo { margin-top: 14px; }
+.ajustes .bloco p { padding-top: 6px; }
+.ajustes .bloco .botao { width: 100%; margin-top: 14px; }
+.ajustes .bloco p a { display: inline-block; padding: 12px 0; color: inherit; }
+
+/* O logotipo é claro: precisa do fundo escuro. Fica menor que o nome do app, como o TMDB pede. */
+.logo-tmdb { display: inline-flex; margin-top: 10px; padding: 10px 12px; border-radius: 4px; background: var(--texto); }
+.recusadas { margin: 6px 0 0; padding: 0; list-style: none; }
+.recusadas li { padding: 8px 0; border-bottom: 1px solid var(--linha); font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+.recusadas small { display: block; font-size: 14px; font-weight: 400; color: var(--secundario); }
+
 /* Notas */
 .notas .titulo { margin: 14px 0 18px; }
 .notas .quadro-titulo { margin-top: 28px; }

@@ -3,8 +3,9 @@
 import { chamarApi } from './api.js';
 import * as armazem from './armazem.js';
 import { dataDeHoje, paraCalculos } from './dados.js';
-import { criar } from './dom.js';
+import { TEMPO_ENTRE_TOQUES_MS, criar } from './dom.js';
 import { criarSincronia } from './sincronia.js';
+import { telaAjustes } from './telas/ajustes.js';
 import { telaBuscar } from './telas/buscar.js';
 import { telaEntrada } from './telas/entrada.js';
 import { telaEpisodio } from './telas/episodio.js';
@@ -14,10 +15,9 @@ import { telaProximos } from './telas/proximos.js';
 import { telaResumo } from './telas/resumo.js';
 import { telaRetrospectiva } from './telas/retrospectiva.js';
 import { telaSerie } from './telas/serie.js';
+import { cuidarDaVersao } from './versao.js';
 
 const TEMPO_DESFAZER_MS = 7000;
-// Toque duplo sem querer marcaria dois episódios.
-const TEMPO_ENTRE_TOQUES_MS = 500;
 
 const tela = document.getElementById('tela');
 const abas = document.getElementById('abas');
@@ -34,6 +34,7 @@ let abaAtual = 'mapa';
 let navegou = false;
 let tocando = false;
 let desenhoAdiado = false;
+let ajustes = null;
 const telasDasAbas = new Map();
 const rolagens = new Map();
 
@@ -41,7 +42,7 @@ const sincronia = criarSincronia({
   chamar: (acao, dados) => chamarApi(credenciais, acao, dados),
   armazem,
   aoMudar: desenhar,
-  aoRecusar: (erro) => avisar(`Uma alteração não foi aceita. ${erro.message}`),
+  aoRecusar: (erro) => avisar(`Uma alteração não foi aceita e ficou guardada em Ajustes. ${erro.message}`, () => { location.hash = '#/ajustes'; }, 'Ver'),
   comTrava: (funcao) => (navigator.locks ? navigator.locks.request('series-em-dia:envio', funcao) : funcao()),
 });
 
@@ -56,6 +57,36 @@ const app = {
   procurar: (nome) => {
     abrirAba('buscar').procurar(nome);
     location.hash = '#/buscar';
+  },
+  hoje: () => dataDeHoje(),
+  pendentes: () => sincronia.situacao().pendentes + sincronia.situacao().recusadas,
+  recusadas: armazem.lerRecusadas,
+  tentarRecusadas: () => sincronia.tentarRecusadas(),
+  descartarRecusadas: (chaves) => sincronia.descartarRecusadas(chaves),
+  recarregar: () => sincronia.sincronizar({ recarregar: true }),
+  atualizarCatalogo: (serieId) => chamarApi(credenciais, 'atualizarCatalogo', { serie_id: serieId }),
+  /** Tenta trazer tudo do servidor antes. Se não der, vale a cópia do aparelho com o que está na fila. */
+  dadosAtuais: async () => {
+    await sincronia.sincronizar({ recarregar: true });
+    return { atuais: sincronia.dados(), ...sincronia.situacao() };
+  },
+  trocarCodigo: async (acesso) => {
+    const novas = { ...credenciais, acesso };
+    await chamarApi(novas, 'carregar');
+    armazem.salvarCredenciais(novas);
+    credenciais = novas;
+    sincronia.sincronizar({ recarregar: true });
+  },
+  sair: async () => {
+    try {
+      await armazem.apagarTudo();
+    } catch (erro) {
+      console.error(erro);
+      avisar('Não consegui apagar os dados deste aparelho. Tente de novo.');
+      return;
+    }
+    location.replace('#/mapa');
+    location.reload();
   },
 };
 
@@ -79,6 +110,7 @@ function abrirAba(nome) {
 function abrirRota(rota, dados) {
   if (Object.hasOwn(ABAS, rota)) return abrirAba(rota);
   if (rota === 'notas') return telaNotas(app);
+  if (rota === 'ajustes') return (ajustes ??= telaAjustes(app));
   const [pagina, ...numeros] = rota.split('/');
   const [serieId, temporada, episodio] = numeros.map(Number);
   if (pagina === 'retrospectiva') {
@@ -106,7 +138,7 @@ function desenhar() {
   abas.hidden = false;
 
   if (Object.hasOwn(ABAS, rota)) abaAtual = rota;
-  if (rota === 'notas' || rota.startsWith('retrospectiva/')) abaAtual = 'resumo';
+  if (rota === 'notas' || rota === 'ajustes' || rota.startsWith('retrospectiva/')) abaAtual = 'resumo';
   for (const aba of abas.children) {
     if (aba.hash === `#/${abaAtual}`) aba.setAttribute('aria-current', rota === abaAtual ? 'page' : 'true');
     else aba.removeAttribute('aria-current');
@@ -163,7 +195,7 @@ function abrirEntrada() {
   }));
 }
 
-function mostrarGravacao({ estado, pendentes }) {
+function mostrarGravacao({ estado, pendentes, recusadas }) {
   const quantas = pendentes === 1 ? '1 pendente' : `${pendentes} pendentes`;
   const textos = {
     salvo: 'Salvo',
@@ -173,23 +205,24 @@ function mostrarGravacao({ estado, pendentes }) {
     erro: pendentes ? `Servidor com problema (${quantas})` : 'Não foi possível atualizar',
   };
   gravacao.hidden = false;
-  if (gravacao.textContent !== textos[estado]) gravacao.textContent = textos[estado];
+  const texto = textos[estado] + (recusadas ? ` · ${recusadas} em Ajustes` : '');
+  if (gravacao.textContent !== texto) gravacao.textContent = texto;
 }
 
-function avisar(texto, aoDesfazer) {
+function avisar(texto, aoTocar, botao = 'Desfazer') {
   clearTimeout(temporizadorAviso);
   const fechar = () => caixaAviso.replaceChildren();
   caixaAviso.replaceChildren(criar('div', { class: 'aviso-caixa' },
     criar('span', {}, texto),
-    aoDesfazer && criar('button', {
+    aoTocar && criar('button', {
       type: 'button',
       class: 'botao-texto',
       onclick: () => {
         clearTimeout(temporizadorAviso);
         fechar();
-        aoDesfazer();
+        aoTocar();
       },
-    }, 'Desfazer')));
+    }, botao)));
   temporizadorAviso = setTimeout(fechar, TEMPO_DESFAZER_MS);
 }
 
@@ -220,6 +253,7 @@ function desmarcar(serieId, vistas, texto) {
 }
 
 function marcarProximo(episodio, serie) {
+  // Aqui o botão muda de episódio a cada toque: o toque duplo marcaria dois.
   if (Date.now() - ultimoToque < TEMPO_ENTRE_TOQUES_MS) return;
   ultimoToque = Date.now();
   marcarItens([{ id: crypto.randomUUID(), ...episodio, data_assistido: dataDeHoje() }],
@@ -254,7 +288,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) document.activeElement?.blur();
   atualizarSePuder();
 });
-armazem.aoMudarEmOutraJanela(() => sincronia.lerCopiaLocal());
+armazem.aoMudarEmOutraJanela(() => {
+  // Saiu do aparelho na outra janela: esta não pode gravar a cópia de volta.
+  if (credenciais && !armazem.lerCredenciais()) location.reload();
+  else sincronia.lerCopiaLocal();
+});
+cuidarDaVersao((trocar) => avisar('Há uma versão nova do app.', trocar, 'Atualizar'));
 
 desenhar();
 if (credenciais) {

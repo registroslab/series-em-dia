@@ -1,5 +1,6 @@
 // Abre o app neste computador com a API simulada e dados fictícios. Nada é gravado: ao reiniciar, volta ao início.
 // Uso: node testes/apoio/servidor-local.mjs
+// Com VERSAO=abc o sw.js sai como na publicação, para testar a troca de versão.
 // Com SEM_EXTRAS=1 entram só os dados de entrada.json, para conferir o Resumo com esperado.json.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -100,7 +101,8 @@ createServer(async (pedido, resposta) => {
   const arquivo = join(APP, normalize(caminho === '/' ? '/index.html' : caminho));
   try {
     if (!arquivo.startsWith(APP)) throw new Error('fora da pasta');
-    const conteudo = await readFile(arquivo);
+    let conteudo = await readFile(arquivo);
+    if (process.env.VERSAO && caminho === '/sw.js') conteudo = String(conteudo).replaceAll('VERSAO_LOCAL', process.env.VERSAO);
     resposta.setHeader('Content-Type', TIPOS[extname(arquivo)] ?? 'application/octet-stream');
     resposta.setHeader('Cache-Control', 'no-store');
     return resposta.end(conteudo);

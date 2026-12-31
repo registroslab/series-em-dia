@@ -15,6 +15,10 @@ export const lerFila = () => ler('fila') ?? [];
 /** Lê e grava de uma vez, para outra janela do app não perder ações. */
 export const mudarFila = (funcao) => gravar('fila', funcao(lerFila()));
 
+/** Ações que o servidor não aceitou, cada uma com o `motivo`. Ficam aqui até a pessoa tentar de novo ou descartar. */
+export const lerRecusadas = () => ler('recusadas') ?? [];
+export const mudarRecusadas = (funcao) => gravar('recusadas', funcao(lerRecusadas()));
+
 export function aoMudarEmOutraJanela(funcao) {
   addEventListener('storage', (evento) => {
     if (evento.key?.startsWith(PREFIXO)) funcao();
@@ -29,6 +33,12 @@ export async function lerCopia() {
     console.warn('Não foi possível ler a cópia local.', erro);
     return null;
   }
+}
+
+/** Tira deste aparelho o código, a fila e a cópia. Rejeita se a cópia não puder ser apagada. */
+export async function apagarTudo() {
+  await operar('readwrite', (loja) => loja.clear());
+  for (const nome of ['credenciais', 'fila', 'recusadas']) localStorage.removeItem(PREFIXO + nome);
 }
 
 export async function salvarCopia(dados) {
