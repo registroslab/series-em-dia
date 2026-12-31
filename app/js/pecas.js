@@ -1,6 +1,7 @@
 // Peças usadas por mais de uma tela.
 
 import { criar, criarSvg } from './dom.js';
+import { decimal } from './formatos.js';
 
 const ESTRELA = 'M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z';
 
@@ -66,7 +67,16 @@ export function ficha(linhas) {
   ]));
 }
 
-export function botaoVoltar(aoVoltar) {
+export function botaoVoltar(aoVoltar, texto = 'Voltar') {
   return criar('button', { type: 'button', class: 'botao voltar', onclick: aoVoltar },
-    criarSvg('M10 4l-6 7 6 7M4 11h15', { width: 16, height: 16, 'stroke-width': 2.6 }), 'Voltar');
+    criarSvg('M10 4l-6 7 6 7M4 11h15', { width: 16, height: 16, 'stroke-width': 2.6 }), texto);
+}
+
+/** Lista dos melhores episódios, no formato de `top10` de calculos.js. */
+export function listaMelhores(episodios) {
+  if (!episodios.length) return criar('p', { class: 'vazio' }, 'Nenhum episódio visto com nota suficiente no TMDB.');
+  return criar('ol', { class: 'melhores' }, episodios.map((e) => criar('li', {},
+    criar('strong', {}, decimal(e.nota)),
+    criar('span', {}, e.serie),
+    criar('small', {}, `T${e.temporada} E${e.episodio}`))));
 }

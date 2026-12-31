@@ -1,14 +1,15 @@
 // Textos de data, número e país. Datas são texto AAAA-MM-DD: nunca passam por new Date(texto), que muda o dia.
 
-const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+export const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const nomesPaises = new Intl.DisplayNames('pt-BR', { type: 'region' });
 
 export const diaDe = (data) => String(Number(data.slice(8, 10)));
 export const mesDe = (data) => MESES[Number(data.slice(5, 7)) - 1];
 export const dataPorExtenso = (data) => data.split('-').reverse().join('/');
 
-const decimal = (numero, casas = 1) => numero.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
-export const horas = (minutos) => `${decimal(minutos / 60)} h`;
+export const decimal = (numero, casas = 1) => numero.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+// Espaço que não quebra: o "h" não pode ir sozinho para a linha de baixo.
+export const horas = (minutos) => `${decimal(minutos / 60)}\u00a0h`;
 
 export function notaTmdb(nota, votos) {
   if (!nota || !votos) return '';

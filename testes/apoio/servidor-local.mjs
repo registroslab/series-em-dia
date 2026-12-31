@@ -1,5 +1,6 @@
 // Abre o app neste computador com a API simulada e dados fictícios. Nada é gravado: ao reiniciar, volta ao início.
 // Uso: node testes/apoio/servidor-local.mjs
+// Com SEM_EXTRAS=1 entram só os dados de entrada.json, para conferir o Resumo com esperado.json.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ const entrada = JSON.parse(readFileSync(new URL('../dados/entrada.json', import.
 const dataEm = (dias) => new Date(Date.now() + dias * 864e5).toISOString().slice(0, 10);
 
 /** Casos que faltam em entrada.json. `temporadas`: episódios em cada uma. `futuros`: quantos do fim ainda não estrearam. */
-const EXTRAS = [
+const EXTRAS = process.env.SEM_EXTRAS ? [] : [
   { id: 2000, nome: 'Novela das Marés', temporadas: [24], vistos: 13, streaming: 'Globoplay' },
   { id: 2001, nome: 'Os Extraordinários Moradores da Rua das Acácias', temporadas: [10, 10, 10, 10, 10, 8], vistos: 44, streaming: '' },
   { id: 2002, nome: 'Sinal de Fumaça', temporadas: [8, 8], vistos: 10, futuros: 6, streaming: 'Netflix', situacao: 'Returning Series' },

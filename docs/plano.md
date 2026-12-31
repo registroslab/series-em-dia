@@ -38,6 +38,10 @@ Cole o texto de cada fase como está.
 
 > Leia o CLAUDE.md, docs/especificacao.md e docs/design.md e veja as imagens 03 e 04 em docs/telas. Faça a fase 4: Resumo e Notas, usando só as funções de calculos.js.
 
+- [x] Resumo e Notas
+- [x] Contas que faltavam em `calculos.js`, com testes
+- Os botões da retrospectiva no Resumo entram na fase 5
+
 **Aceite:** com os dados de teste, os números são iguais aos de `esperado.json`: 102 h no total, 54,4 h em 2026, 27,8 h em 2025, 96% a mais.
 
 ## Fase 5. Retrospectiva

@@ -9,7 +9,9 @@ import { telaBuscar } from './telas/buscar.js';
 import { telaEntrada } from './telas/entrada.js';
 import { telaEpisodio } from './telas/episodio.js';
 import { telaMapa } from './telas/mapa.js';
+import { telaNotas } from './telas/notas.js';
 import { telaProximos } from './telas/proximos.js';
+import { telaResumo } from './telas/resumo.js';
 import { telaSerie } from './telas/serie.js';
 
 const TEMPO_DESFAZER_MS = 7000;
@@ -48,6 +50,7 @@ const app = {
   desmarcar,
   avisar,
   voltar: () => (navegou ? history.back() : location.replace('#/mapa')),
+  voltarAoResumo: () => (navegou ? history.back() : location.replace('#/resumo')),
   parecidas: async (serieId) => (await chamarApi(credenciais, 'parecidas', { serie_id: serieId })).resultados,
   procurar: (nome) => {
     abrirAba('buscar').procurar(nome);
@@ -64,7 +67,7 @@ const ABAS = {
     adicionar: sincronia.adicionarSerie,
     avisar,
   }),
-  resumo: () => telaMensagem('Esta tela ainda não está pronta.'),
+  resumo: () => telaResumo(),
 };
 
 function abrirAba(nome) {
@@ -74,6 +77,7 @@ function abrirAba(nome) {
 
 function abrirRota(rota, dados) {
   if (Object.hasOwn(ABAS, rota)) return abrirAba(rota);
+  if (rota === 'notas') return telaNotas(app);
   const [pagina, ...numeros] = rota.split('/');
   const [serieId, temporada, episodio] = numeros.map(Number);
   let aberta = null;
@@ -97,6 +101,7 @@ function desenhar() {
   abas.hidden = false;
 
   if (Object.hasOwn(ABAS, rota)) abaAtual = rota;
+  if (rota === 'notas') abaAtual = 'resumo';
   for (const aba of abas.children) {
     if (aba.hash === `#/${abaAtual}`) aba.setAttribute('aria-current', rota === abaAtual ? 'page' : 'true');
     else aba.removeAttribute('aria-current');

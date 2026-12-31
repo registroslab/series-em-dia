@@ -10,6 +10,8 @@ export const CONFIG = {
   DIAS_RITMO: 90,
   DIAS_PARADA: 30,
   TAMANHO_TOP: 10,
+  // Menor nota de cada faixa de cor do quadro, depois da primeira ("até 6,9").
+  FAIXAS_NOTA: [7, 7.5, 8, 8.5],
 };
 
 export const SITUACAO = {
@@ -184,7 +186,6 @@ export function calcularRetrospectiva(dados, ano) {
   if (!vistas.length) return null;
 
   const resumo = resumirPeriodo(vistas);
-  const primeiro = (mapa) => ordenarMapa(mapa).find(([nome, minutos]) => nome !== NAO_INFORMADO && minutos > 0);
   const serie = primeiro(resumo.por_serie);
   const genero = primeiro(resumo.por_genero);
   const ator = primeiro(resumo.por_ator);
@@ -215,6 +216,65 @@ export function calcularRetrospectiva(dados, ano) {
     pais: pais ? { codigo: pais[0], minutos: pais[1], paises: Object.keys(resumo.por_pais).length } : null,
     maratona: { episodios: resumo.maratona.episodios, data: resumo.maratona.datas[0] },
   };
+}
+
+/**
+ * O que o Resumo mostra de um período além de calcularResumo(). `periodo`: um ano ou 'tudo'.
+ * `dia_mais_forte`: 0 = segunda, ou null se nada tem data.
+ */
+export function detalharPeriodo(dados, periodo) {
+  const todas = preparar(dados).vistas;
+  const vistas = periodo === 'tudo' ? todas : todas.filter((v) => doAno(v, periodo));
+  const resumo = resumirPeriodo(vistas);
+  const genero = primeiro(resumo.por_genero);
+  const maiorDia = Math.max(...resumo.por_dia_semana_seg_a_dom);
+
+  const seriesDoAtor = new Map();
+  for (const { serie } of vistas) {
+    for (const nome of serie.elenco) {
+      if (!seriesDoAtor.has(nome)) seriesDoAtor.set(nome, new Set());
+      seriesDoAtor.get(nome).add(serie);
+    }
+  }
+  return {
+    genero_principal: genero ? { nome: genero[0], percentual: Math.round((genero[1] / resumo.minutos) * 100) } : null,
+    dia_mais_forte: maiorDia ? resumo.por_dia_semana_seg_a_dom.indexOf(maiorDia) : null,
+    series_por_ator: Object.fromEntries([...seriesDoAtor].map(([nome, series]) => [nome, series.size])),
+  };
+}
+
+/** Tempo em dias e horas inteiras. Arredonda antes de separar, para nunca dar "3 dias e 24 h". */
+export function emDiasEHoras(minutos) {
+  const horas = Math.round(minutos / 60);
+  return { dias: Math.floor(horas / 24), horas: horas % 24 };
+}
+
+/**
+ * Quadro de notas: séries com algo visto, da maior para a menor média. Vale o visto em qualquer rodada.
+ * A nota de episódio não visto nunca sai daqui. `nota` nula num episódio visto: o TMDB ainda não tem nota.
+ * Especiais só entram se algum foi visto, no fim.
+ */
+export function montarQuadroNotas(dados) {
+  return preparar(dados).series.filter((s) => s.vistas.length).map((s) => {
+    const vistos = new Set(s.vistas.map((v) => v.chave));
+    const temporadas = new Map();
+    for (const e of s.episodios) {
+      const visto = vistos.has(chaveDe(e));
+      const nota = visto && e.nota_tmdb > 0 ? e.nota_tmdb : null;
+      if (!temporadas.has(e.temporada)) temporadas.set(e.temporada, []);
+      temporadas.get(e.temporada).push({ episodio: e.episodio, visto, nota, faixa: nota === null ? null : faixaDaNota(nota) });
+    }
+    const notas = [...temporadas.values()].flat().map((e) => e.nota).filter((nota) => nota !== null);
+    return {
+      serie_id: s.serie_id,
+      nome: s.nome,
+      media: notas.length ? notas.reduce((total, nota) => total + nota, 0) / notas.length : null,
+      temporadas: [...temporadas]
+        .map(([temporada, episodios]) => ({ temporada, episodios }))
+        .filter((t) => t.temporada > 0 || t.episodios.some((e) => e.visto))
+        .sort((a, b) => (a.temporada || Infinity) - (b.temporada || Infinity)),
+    };
+  }).sort((a, b) => (b.media ?? 0) - (a.media ?? 0) || a.serie_id - b.serie_id);
 }
 
 /** Episódios vistos que contam 0 minuto por falta de duração, para o aviso "sem duração". */
@@ -328,6 +388,15 @@ function nomesUnicos(series) {
 }
 
 // ---------- Partes do resumo ----------
+
+/** Maior item de um mapa nome → minutos, sem contar "Não informado". */
+const primeiro = (mapa) => ordenarMapa(mapa).find(([nome, minutos]) => nome !== NAO_INFORMADO && minutos > 0);
+
+/** 0 a 4. Usa a nota como aparece na tela, com uma casa, para cor e número não se contradizerem. */
+function faixaDaNota(nota) {
+  const mostrada = Math.round(nota * 10) / 10;
+  return CONFIG.FAIXAS_NOTA.filter((minimo) => mostrada >= minimo).length;
+}
 
 function resumirPeriodo(vistas) {
   const porSemana = [0, 0, 0, 0, 0, 0, 0];

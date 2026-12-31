@@ -397,6 +397,75 @@ body:has(.capa) .gravacao { padding: 4px 8px; border-radius: 4px; background: va
 .vez label { display: flex; align-items: center; gap: 10px; font-weight: 650; }
 .sem-data { color: var(--secundario); font-size: 15px; }
 
+/* Resumo */
+.tempo-total { padding-top: 10px; font-size: clamp(76px, 26.6vw, 104px); line-height: .85; font-weight: 850; font-stretch: 75%; white-space: nowrap; }
+.tempo-total.longo { font-size: clamp(60px, 21vw, 84px); }
+.tempo-texto { padding: 14px 0 22px; font-size: 17px; line-height: 1.4; }
+.sem-duracao { margin: -10px 0 18px; font-size: 15px; }
+.sem-duracao summary { min-height: 44px; padding: 11px 0; cursor: pointer; }
+.sem-duracao a { display: flex; align-items: center; min-height: 44px; color: inherit; }
+.painel { min-width: 0; padding: 20px 0 22px; border-top: 2px solid var(--texto); }
+.painel h2, .notas h2 { font-size: 20px; line-height: 1.25; font-weight: 800; }
+.explicacao { padding: 2px 0 6px; font-size: 15px; line-height: 1.4; color: var(--secundario); }
+.vazio { padding-top: 8px; }
+.ano { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-weight: 700; }
+.ano > span:first-child { flex: none; width: 42px; }
+.ano > span:last-child { flex: none; min-width: 62px; font-size: 18px; font-weight: 800; text-align: right; }
+.ano div { flex: 1; }
+.barra { display: block; width: max(3px, calc(var(--valor) * 100%)); height: 12px; border-radius: 0 4px 4px 0; background: var(--cor, var(--texto)); }
+.barra.zero { width: 0; }
+.ano .barra { height: 24px; }
+.anterior { background: #557B9E; }
+.meses { display: flex; margin-top: 14px; }
+.meses button { flex: 1; min-width: 0; padding: 0; border: 0; background: none; font-size: 12px; line-height: 16px; }
+.meses button > span { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 120px; margin-bottom: 5px; border-bottom: 1px solid var(--nao-visto); }
+.meses i { width: 10px; height: calc(var(--valor) * 108px); border-radius: 3px 3px 0 0; background: var(--texto); }
+.meses .anterior { background: #557B9E; }
+.meses button[aria-pressed="true"] { font-weight: 800; }
+.meses button[aria-pressed="true"] > span { background: #BFD0DD; }
+.mes-valores { padding-top: 8px; font-size: 15px; font-weight: 650; }
+.periodos { margin-bottom: 22px; }
+.periodos button { height: 46px; font-size: 16px; }
+.medida { padding: 7px 0; }
+.medida div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 5px; }
+.medida div span:first-child { min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
+.medida div span:last-child { flex: none; font-variant-numeric: tabular-nums; }
+.semana { display: flex; padding-top: 8px; }
+.semana > div { flex: 1; min-width: 0; font-size: 14px; text-align: center; }
+.semana > div > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 124px; margin-bottom: 5px; border-bottom: 1px solid var(--nao-visto); font-weight: 650; }
+.semana i { width: 24px; height: calc(var(--valor) * 96px); border-radius: 4px 4px 0 0; background: var(--texto); }
+.melhores { margin: 0; padding: 0; list-style: none; }
+.melhores li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--linha); }
+.melhores strong { flex: none; width: 52px; font-size: 28px; line-height: 1; font-weight: 850; font-stretch: 78%; }
+.melhores span { flex: 1; min-width: 0; font-size: 17px; line-height: 1.15; font-weight: 700; overflow-wrap: break-word; }
+.melhores small { flex: none; font-size: 15px; font-weight: 600; }
+.ver-notas { width: 100%; margin-top: 14px; }
+.linha-serie { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--linha); color: inherit; text-decoration: none; }
+.linha-serie strong { min-width: 0; font-size: 17px; line-height: 1.15; font-weight: 750; overflow-wrap: break-word; }
+.linha-serie span { flex: none; font-size: 15px; }
+.falta-total { padding: 8px 0 10px; font-size: 54px; line-height: .9; font-weight: 850; font-stretch: 75%; }
+
+/* Notas */
+.notas .titulo { margin: 14px 0 18px; }
+.notas .quadro-titulo { margin-top: 28px; }
+.escala { display: flex; gap: 2px; margin: 6px 0; padding: 0; list-style: none; }
+.escala li { flex: 1; height: 28px; font-size: 13px; line-height: 28px; font-weight: 650; text-align: center; white-space: nowrap; }
+.quadro { min-width: 0; padding: 16px 0 4px; }
+.quadro-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 8px; font-size: 15px; }
+.quadro-topo h3 { min-width: 0; margin: 0; font-size: 17px; line-height: 1.2; font-weight: 750; overflow-wrap: break-word; }
+.quadro-topo span { flex: none; }
+.quadro-temporada { display: grid; grid-template-columns: 26px minmax(0, 1fr); padding-bottom: 2px; }
+.quadro-temporada > span { font-size: 13px; line-height: 32px; font-weight: 650; }
+.quadro-notas { display: grid; grid-template-columns: repeat(10, minmax(0, 30px)); gap: 2px; }
+.quadro-notas i { height: 32px; font-size: 14px; line-height: 32px; font-style: normal; font-weight: 650; text-align: center; }
+.quadro-notas .nao-visto { border: 1px dashed var(--nao-visto); }
+.quadro-notas .sem-nota { border: 1px solid var(--texto); line-height: 30px; }
+.nota-0 { background: #F2F6F9; }
+.nota-1 { background: #B5CADB; }
+.nota-2 { background: #80A4C1; }
+.nota-3 { background: #3F6E96; color: #FFF; }
+.nota-4 { background: var(--texto); color: #FFF; }
+
 /* Computador: abas no topo e Mapa em colunas */
 @media (min-width: 800px) {
   :root { --margem: 32px; --altura-abas: 58px; }
@@ -412,10 +481,14 @@ body:has(.capa) .gravacao { padding: 4px 8px; border-radius: 4px; background: va
   .faixas { max-width: 760px; }
   .estreias { max-width: 696px; }
   .grade { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .resumo-topo { max-width: 760px; }
+  .periodos { max-width: 480px; }
+  .grade-paineis, .quadros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+  .notas-topo { max-width: 760px; }
   .lista-series { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
 }
 @media (min-width: 1200px) {
-  .lista-series { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lista-series, .grade-paineis, .quadros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
