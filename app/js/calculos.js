@@ -85,6 +85,72 @@ export function analisarSeries(dados) {
   }));
 }
 
+/**
+ * Mapa: cada série com o estado de cada episódio na rodada atual, última vista primeiro.
+ * Estados: visto, proximo, nao_visto e futuro (sem data ou ainda não exibido). Não traz especiais.
+ */
+export function montarMapa(dados) {
+  return preparar(dados).series
+    .sort((a, b) => compararTexto(b.ultimaData, a.ultimaData)
+      // No mesmo dia, vale a marcada por último; sem nada visto, a adicionada por último.
+      || compararTexto(b.ultimoRegistro, a.ultimoRegistro)
+      || compararTexto(b.adicionadaEm, a.adicionadaEm)
+      || a.serie_id - b.serie_id)
+    .map((s) => ({
+      serie_id: s.serie_id,
+      nome: s.nome,
+      situacao: s.situacao,
+      rodada: s.rodada,
+      exibidos: s.exibidos,
+      faltam: s.pendentes.length,
+      proximo: s.pendentes.length ? paraCodigo(s.pendentes[0]) : null,
+      minutos_proximo: s.pendentes.length ? duracaoPropria(s.pendentes[0]) || s.mediana : 0,
+      temporadas: agruparTemporadas(s, dados.hoje).filter((t) => t.temporada > 0),
+    }));
+}
+
+/** Página da série. Diferente do Mapa, traz os especiais (temporada 0). Devolve null se a série não está na lista. */
+export function detalharSerie(dados, serieId) {
+  const s = preparar(dados).series.find((serie) => serie.serie_id === serieId);
+  if (!s) return null;
+  const datas = s.vistas.map((v) => v.data).filter(Boolean).sort();
+  const regulares = s.episodios.filter((e) => e.temporada > 0);
+  return {
+    serie_id: s.serie_id,
+    nome: s.nome,
+    situacao: s.situacao,
+    rodada: s.rodada,
+    vistos: s.vistos,
+    exibidos: s.exibidos,
+    total_temporadas: new Set(regulares.map((e) => e.temporada)).size,
+    total_episodios: regulares.length,
+    // A rodada em andamento só conta como mais uma vez depois de terminada.
+    vezes: s.exibidos && !s.pendentes.length ? s.rodada : s.rodada - 1,
+    minutos_vistos: somar(s.vistas),
+    minutos_faltam: s.pendentes.reduce((total, e) => total + (duracaoPropria(e) || s.mediana), 0),
+    primeira_data: datas[0] ?? '',
+    ultima_data: s.ultimaData,
+    vistas_da_rodada: s.vistas.filter((v) => v.rodada === s.rodada).map(paraVista),
+    temporadas: agruparTemporadas(s, dados.hoje),
+  };
+}
+
+/** Página do episódio. Devolve null se ele não existe na lista. */
+export function detalharEpisodio(dados, codigo) {
+  const s = preparar(dados).series.find((serie) => serie.serie_id === codigo.serie_id);
+  const chave = chaveDe(codigo);
+  const episodio = s?.episodios.find((e) => chaveDe(e) === chave);
+  if (!episodio) return null;
+  return {
+    serie: s.nome,
+    rodada: s.rodada,
+    exibido: foiExibido(episodio, dados.hoje),
+    visto_na_rodada: s.daRodada.has(chave),
+    minutos: duracaoPropria(episodio),
+    vistas: s.vistas.filter((v) => v.chave === chave).sort((a, b) => a.rodada - b.rodada).map(paraVista),
+  };
+}
+
 /** "Para assistir agora": o próximo episódio de cada série em Assistindo, última vista primeiro. */
 export function proximosEpisodios(dados) {
   return analisarSeries(dados)
@@ -177,6 +243,8 @@ function preparar({ hoje, series, episodios, visualizacoes }) {
     abandonada: s.abandonada === true,
     terminou: SITUACOES_FINAIS.includes(s.situacao_tmdb),
     rodada: Number(s.rodada_atual) || 1,
+    adicionadaEm: s.adicionada_em ?? '',
+    ultimoRegistro: '',
     episodios: [],
     vistas: [],
   }]));
@@ -200,6 +268,7 @@ function preparar({ hoje, series, episodios, visualizacoes }) {
     const chave = chaveDe(v);
     const episodio = catalogo.get(chave);
     const vista = {
+      id: v.id,
       chave,
       serie,
       episodioTmdb: episodio,
@@ -211,6 +280,7 @@ function preparar({ hoje, series, episodios, visualizacoes }) {
       minutos: (episodio && duracaoPropria(episodio)) || serie.mediana,
     };
     serie.vistas.push(vista);
+    if (v.criado_em > serie.ultimoRegistro) serie.ultimoRegistro = v.criado_em;
     vistas.push(vista);
   }
 
@@ -222,6 +292,7 @@ function preparar({ hoje, series, episodios, visualizacoes }) {
 function situar(serie, hoje) {
   const regulares = serie.episodios.filter((e) => e.temporada > 0 && foiExibido(e, hoje));
   const daRodada = new Set(serie.vistas.filter((v) => v.rodada === serie.rodada).map((v) => v.chave));
+  serie.daRodada = daRodada;
   serie.exibidos = regulares.length;
   serie.pendentes = regulares.filter((e) => !daRodada.has(chaveDe(e)));
   serie.vistos = serie.exibidos - serie.pendentes.length;
@@ -231,6 +302,20 @@ function situar(serie, hoje) {
   else if (serie.rodada === 1 && !serie.vistos) serie.situacao = SITUACAO.QUERO_VER;
   else if (serie.pendentes.length) serie.situacao = SITUACAO.ASSISTINDO;
   else serie.situacao = serie.terminou ? SITUACAO.COMPLETA : SITUACAO.EM_DIA;
+}
+
+function agruparTemporadas(serie, hoje) {
+  const estadoDe = (e) => {
+    if (serie.daRodada.has(chaveDe(e))) return 'visto';
+    if (e === serie.pendentes[0]) return 'proximo';
+    return foiExibido(e, hoje) ? 'nao_visto' : 'futuro';
+  };
+  const temporadas = new Map();
+  for (const e of serie.episodios) {
+    if (!temporadas.has(e.temporada)) temporadas.set(e.temporada, []);
+    temporadas.get(e.temporada).push({ episodio: e.episodio, estado: estadoDe(e) });
+  }
+  return [...temporadas].map(([temporada, episodios]) => ({ temporada, episodios }));
 }
 
 /** Os totais são por nome: séries homônimas ganham o ano (ou o id) para não se misturarem. */
@@ -329,6 +414,7 @@ function calcularZerarLista({ hoje, series, vistas }) {
 
 const chaveDe = (item) => `${item.serie_id}-${item.temporada}-${item.episodio}`;
 const paraCodigo = ({ temporada, episodio }) => ({ temporada, episodio });
+const paraVista = ({ id, temporada, episodio, rodada, data }) => ({ id, temporada, episodio, rodada, data });
 const paraTop = (v) => ({ serie: v.serie.nome, ...paraCodigo(v), nota: v.episodioTmdb.nota_tmdb });
 const somar = (vistas) => vistas.reduce((total, v) => total + v.minutos, 0);
 const doAno = (vista, ano) => vista.data.startsWith(`${ano}-`);

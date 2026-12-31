@@ -1,9 +1,11 @@
 # Testa e publica a pasta app/ no GitHub Pages.
 # No GitHub: Settings > Pages > Source > GitHub Actions.
-# Roda só pelo botão "Run workflow" até a fase 3. Depois, acrescente o gatilho de push na main.
+# Roda a cada push na main e pelo botão "Run workflow".
 name: Publicar
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

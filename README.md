@@ -33,6 +33,8 @@ Cadastre em Configurações do projeto > Propriedades do script. Nunca coloque o
 
 `node --test`
 
+Para ver o app com dados fictícios, sem planilha: `node testes/apoio/servidor-local.mjs`
+
 Os testes falham até a fase 2, quando `app/js/calculos.js` é criado. Os dados em `testes/dados/` são fictícios.
 
 ## Créditos

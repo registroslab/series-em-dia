@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://image.tmdb.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Séries em Dia</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="icon" href="icones/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Séries em Dia">
+<meta name="theme-color" content="#D5E1EA">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&amp;display=swap">
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<p id="gravacao" class="gravacao" role="status" hidden></p>
+<main id="tela"></main>
+<div id="aviso" class="aviso" role="status"></div>
+<nav id="abas" class="abas" aria-label="Principal" hidden>
+<a href="#/mapa">Mapa</a>
+<a href="#/proximos">Próximos</a>
+<a href="#/buscar">Buscar</a>
+<a href="#/resumo">Resumo</a>
+</nav>
+<noscript>Ative o JavaScript para usar o Séries em Dia.</noscript>
+</body>
+</html>
