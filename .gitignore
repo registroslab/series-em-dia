@@ -1,0 +1,18 @@
+# Credenciais e identificadores: nunca versionar
+.clasp.json
+.clasprc.json
+.env
+.env.*
+*.local.json
+segredos/
+
+# Exportações com o histórico pessoal
+exportacao*.json
+*.xlsx
+*.csv
+
+node_modules/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+CLAUDE.local.md

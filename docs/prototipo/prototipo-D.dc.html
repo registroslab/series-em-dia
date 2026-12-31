@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Combinado: mapa, próximos e catálogo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&amp;display=swap">
+<style>
+body{margin:0}
+div{scrollbar-width:none}
+a{color:#10233A}a:hover{color:#0B5FB0}
+button,input{font-family:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #0B5FB0;outline-offset:2px}
+input::placeholder{color:#4A6076}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #D5E1EA; color: #10233A; font-family: Archivo, sans-serif; overflow: hidden; display: flex; flex-direction: column">
+<div style="flex: 1; min-height: 0; overflow-y: auto">
+
+<sc-if value="{{ isMap }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 28px 20px 20px">
+<h1 style="margin: 0 0 12px; font-size: 46px; line-height: 0.95; font-weight: 850; font-stretch: 80%">Onde eu parei</h1>
+<div style="display: flex; gap: 18px; border-bottom: 2px solid #10233A">
+<sc-for list="{{ filters }}" as="f" hint-placeholder-count="3">
+<button onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="min-height: 44px; padding: 0; border: 0; background: none; color: #10233A; font-size: 15px; font-weight: {{ f.weight }}; box-shadow: {{ f.line }}">{{ f.label }} {{ f.n }}</button>
+</sc-for>
+</div>
+<sc-for list="{{ shows }}" as="s" hint-placeholder-count="4">
+<section style="padding: 14px 0 16px; border-bottom: 1px solid #8DA3B5; display: flex; gap: 14px">
+<button onClick="{{ s.open }}" aria-label="Abrir {{ s.t }}" style="flex: none; width: 68px; height: 100px; box-sizing: border-box; border: 0; border-radius: 4px; padding: 6px; background: {{ s.bg }}; color: {{ s.ink }}; text-align: left; display: flex; align-items: flex-end; font-size: 13px; line-height: 1; font-weight: 800; font-stretch: 75%">{{ s.t }}</button>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; justify-content: space-between; gap: 10px">
+<div style="min-width: 0">
+<div style="font-size: 18px; font-weight: 750; line-height: 1.12">{{ s.t }}</div>
+<div style="font-size: 14px; color: #34495E; padding-top: 2px">{{ s.left }}</div>
+</div>
+<sc-if value="{{ s.hasNext }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ s.mark }}" aria-label="{{ s.markLabel }}" style="flex: none; height: 46px; padding: 0 11px; border: 0; border-radius: 4px; background: {{ s.c }}; color: #FFFFFF; font-size: 15px; font-weight: 750; white-space: nowrap">{{ s.next }} ✓</button>
+</sc-if>
+</div>
+<div aria-hidden="true" style="display: flex; flex-direction: column; gap: 3px; padding-top: 9px">
+<sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="3">
+<div style="display: flex; gap: 3px; align-items: center">
+<span style="width: 21px; font-size: 12px; font-weight: 650; color: #34495E">T{{ r.n }}</span>
+<sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="8">
+<span style="width: 21px; height: 13px; box-sizing: border-box; background: {{ c.bg }}; border: {{ c.bd }}"></span>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p style="font-size: 17px; padding-top: 12px">Nenhuma série aqui ainda.</p></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isNext }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 28px 0 24px">
+<h1 style="margin: 0 20px 14px; font-size: 46px; line-height: 0.95; font-weight: 850; font-stretch: 80%">Próximos</h1>
+<h2 style="margin: 0 20px 10px; font-size: 18px; font-weight: 750">Para assistir agora</h2>
+<sc-for list="{{ nexts }}" as="s" hint-placeholder-count="4">
+<div style="background: {{ s.c }}; color: #FFFFFF; min-height: 78px; box-sizing: border-box; padding: 10px 20px; display: flex; align-items: center; gap: 14px">
+<span style="flex: none; width: 92px; font-size: 34px; line-height: 1; font-weight: 850; font-stretch: 75%; white-space: nowrap">{{ s.next }}</span>
+<button onClick="{{ s.open }}" style="flex: 1; min-width: 0; min-height: 48px; padding: 0; border: 0; background: none; color: #FFFFFF; text-align: left">
+<span style="display: block; font-size: 17px; font-weight: 750; line-height: 1.12">{{ s.t }}</span>
+<span style="display: block; font-size: 14px; padding-top: 2px">{{ s.st }} · {{ s.min }} min</span>
+</button>
+<button onClick="{{ s.mark }}" aria-label="{{ s.markLabel }}" style="flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 4px; background: #FFFFFF; color: #10233A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L18 6"></path></svg></button>
+</div>
+</sc-for>
+<h2 style="margin: 28px 20px 4px; font-size: 18px; font-weight: 750">Vão estrear</h2>
+<sc-for list="{{ airing }}" as="a" hint-placeholder-count="4">
+<div style="margin: 0 20px; padding: 12px 0; border-bottom: 1px solid #8DA3B5; display: flex; align-items: center; gap: 14px">
+<div style="flex: none; width: 56px"><div style="font-size: 30px; line-height: 1; font-weight: 850; font-stretch: 80%">{{ a.day }}</div><div style="font-size: 14px; font-weight: 600">{{ a.mon }}</div></div>
+<div style="flex: 1; min-width: 0"><div style="font-size: 17px; font-weight: 750; line-height: 1.15">{{ a.t }}</div><div style="font-size: 14px; color: #34495E; padding-top: 2px">{{ a.what }}</div></div>
+<span style="flex: none; font-size: 14px; font-weight: 650">{{ a.wait }}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSearch }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 28px 20px 24px">
+<label for="busca" style="display: block; font-size: 46px; line-height: 0.95; font-weight: 850; font-stretch: 80%; margin-bottom: 16px">Buscar série</label>
+<input id="busca" type="text" value="{{ q }}" onChange="{{ onQ }}" placeholder="Nome da série" style="width: 100%; height: 52px; box-sizing: border-box; border: 2px solid #10233A; border-radius: 4px; background: #FFFFFF; color: #10233A; font-size: 18px; padding: 0 14px">
+<div style="padding-top: 8px">
+<sc-for list="{{ results }}" as="s" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid #8DA3B5">
+<div aria-hidden="true" style="flex: none; width: 48px; height: 70px; border-radius: 4px; background: {{ s.bg }}"></div>
+<div style="flex: 1; min-width: 0"><div style="font-size: 17px; font-weight: 750; line-height: 1.15">{{ s.t }}</div><div style="font-size: 14px; color: #34495E; padding-top: 3px">{{ s.meta }}</div></div>
+<button onClick="{{ s.act }}" style="flex: none; min-height: 44px; padding: 0 12px; border: 2px solid #10233A; border-radius: 4px; background: {{ s.btnBg }}; color: {{ s.btnFg }}; font-size: 15px; font-weight: 700">{{ s.btn }}</button>
+</div>
+</sc-for>
+<sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><p style="font-size: 16px">Nenhuma série com esse nome.</p></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isStats }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 28px 20px 24px">
+<h1 style="margin: 0; font-size: 46px; line-height: 0.95; font-weight: 850; font-stretch: 80%">Tempo de tela</h1>
+<p style="margin: 22px 0 0; font-size: 104px; line-height: 0.85; font-weight: 850; font-stretch: 75%">{{ hours }} h</p>
+<p style="margin: 12px 0 22px; font-size: 17px; line-height: 1.4">acumuladas, o mesmo que {{ daysText }} sem parar. São {{ eps }} episódios diferentes e {{ completas }} séries completas. {{ reText }}</p>
+<section style="padding: 22px 0; border-top: 2px solid #10233A">
+<h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 800">2026 e 2025</h2>
+<p style="margin: 0 0 12px; font-size: 15px; line-height: 1.4; color: #34495E">{{ yearText }}</p>
+<sc-for list="{{ years }}" as="y" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 0">
+<span style="flex: none; width: 42px; font-size: 16px; font-weight: 700">{{ y.y }}</span>
+<div style="flex: 1"><div aria-hidden="true" style="height: 24px; width: {{ y.w }}; background: {{ y.c }}; border-radius: 0 4px 4px 0"></div></div>
+<span style="flex: none; width: 62px; text-align: right; font-size: 18px; font-weight: 800">{{ y.h }}</span>
+</div>
+</sc-for>
+<div style="display: flex; margin-top: 16px; border-bottom: 1px solid #6F879B">
+<sc-for list="{{ months }}" as="m" hint-placeholder-count="12">
+<button onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" aria-label="{{ m.label }}" style="flex: 1; min-width: 0; height: 120px; padding: 0; border: 0; background: {{ m.bg }}; display: flex; align-items: flex-end; justify-content: center; gap: 2px">
+<span style="width: 10px; height: {{ m.h25 }}; background: #557B9E; border-radius: 3px 3px 0 0"></span>
+<span style="width: 10px; height: {{ m.h26 }}; background: #10233A; border-radius: 3px 3px 0 0"></span>
+</button>
+</sc-for>
+</div>
+<div aria-hidden="true" style="display: flex; padding-top: 5px">
+<sc-for list="{{ months }}" as="m" hint-placeholder-count="12"><span style="flex: 1; min-width: 0; text-align: center; font-size: 12px; font-weight: {{ m.weight }}; color: #10233A">{{ m.n }}</span></sc-for>
+</div>
+<p style="margin: 10px 0 0; font-size: 15px; font-weight: 650">{{ monthText }}</p>
+</section>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px">
+<button onClick="{{ retro26 }}" style="min-height: 60px; padding: 0 16px; border: 0; border-radius: 4px; background: #B3301A; color: #FFFFFF; font-size: 19px; font-weight: 800; text-align: left">Ver a retrospectiva de 2026 →</button>
+<button onClick="{{ retro25 }}" style="min-height: 48px; padding: 0 14px; border: 2px solid #10233A; border-radius: 4px; background: transparent; color: #10233A; font-size: 16px; font-weight: 700; text-align: left">Rever a de 2025 →</button>
+</div>
+<div role="group" aria-label="Período" style="display: flex; border: 2px solid #10233A; border-radius: 4px; margin-bottom: 22px">
+<sc-for list="{{ periods }}" as="p" hint-placeholder-count="3">
+<button onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="flex: 1; height: 46px; padding: 0; border: 0; background: {{ p.bg }}; color: {{ p.fg }}; font-size: 16px; font-weight: 700">{{ p.label }}</button>
+</sc-for>
+</div>
+<section style="padding: 22px 0; border-top: 2px solid #10233A">
+<h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 800">Gêneros</h2>
+<p style="margin: 0 0 6px; font-size: 15px; line-height: 1.4; color: #34495E">{{ genreText }}</p>
+<sc-for list="{{ genres }}" as="b" hint-placeholder-count="4">
+<div style="padding: 7px 0">
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 16px; padding-bottom: 5px"><span style="font-weight: 650">{{ b.t }}</span><span style="white-space: nowrap; font-variant-numeric: tabular-nums">{{ b.h }}</span></div>
+<div aria-hidden="true" style="height: 12px; width: {{ b.w }}; background: #10233A; border-radius: 0 4px 4px 0"></div>
+</div>
+</sc-for>
+</section>
+<section style="padding: 22px 0; border-top: 2px solid #10233A">
+<h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 800">Onde você assiste</h2>
+<p style="margin: 0 0 6px; font-size: 15px; line-height: 1.4; color: #34495E">Horas em cada streaming, para ver qual assinatura vale a pena.</p>
+<sc-for list="{{ streams }}" as="b" hint-placeholder-count="4">
+<div style="padding: 7px 0">
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 16px; padding-bottom: 5px"><span style="font-weight: 650">{{ b.t }}</span><span style="white-space: nowrap; font-variant-numeric: tabular-nums">{{ b.h }}</span></div>
+<div aria-hidden="true" style="height: 12px; width: {{ b.w }}; background: #10233A; border-radius: 0 4px 4px 0"></div>
+</div>
+</sc-for>
+</section>
+<section style="padding: 22px 0; border-top: 2px solid #10233A">
+<h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 800">Dias da semana</h2>
+<p style="margin: 0 0 14px; font-size: 15px; line-height: 1.4; color: #34495E">{{ weekText }}</p>
+<div style="display: flex; gap: 6px; align-items: flex-end; height: 124px; border-bottom: 1px solid #6F879B">
+<sc-for list="{{ week }}" as="w" hint-placeholder-count="7">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="font-size: 14px; font-weight: 650">{{ w.v }}</span><span aria-hidden="true" style="width: 24px; height: {{ w.h }}; background: #10233A; border-radius: 4px 4px 0 0"></span></div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 6px; padding-top: 5px"><sc-for list="{{ week }}" as="w" hint-placeholder-count="7"><span style="flex: 1; text-align: center; font-size: 14px">{{ w.n }}</span></sc-for></div>
+</section>
+<section style="padding: 22px 0; border-top: 2px solid #10233A">
+<h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 800">Horas por série</h2>
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="4">
+<div style="padding: 7px 0">
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 16px; padding-bottom: 5px"><span style="font-weight: 650">{{ b.t }}</span><span style="white-space: nowrap; font-variant-numeric: tabular-nums">{{ b.h }}</span></div>
+<div aria-hidden="true" style="height: 12px; width: {{ b.w }}; background: {{ b.c }}; border-radius: 0 4px 4px 0"></div>
+</div>
+</sc-for>
+</section>
+<section style="padding: 22px 0; border-top: 2px solid #10233A">
+<h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 800">Atores que mais aparecem</h2>
+<p style="margin: 0 0 6px; font-size: 15px; line-height: 1.4; color: #34495E">Horas das séries em que cada um atua, no período escolhido.</p>
+<sc-for list="{{ actors }}" as="b" hint-placeholder-count="4">
+<div style="padding: 7px 0">
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 16px; padding-bottom: 5px"><span style="font-weight: 650">{{ b.t }}</span><span style="white-space: nowrap; font-variant-numeric: tabular-nums">{{ b.h }}</span></div>
+<div aria-hidden="true" style="height: 12px; width: {{ b.w }}; background: #10233A; border-radius: 0 4px 4px 0"></div>
+</div>
+</sc-for>
+</section>
+<section style="padding: 22px 0; border-top: 2px solid #10233A">
+<h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 800">Países de origem</h2>
+<sc-for list="{{ countries }}" as="b" hint-placeholder-count="4">
+<div style="padding: 7px 0">
+<div style="display: flex; justify-content: space-between; gap: 12px; font-size: 16px; padding-bottom: 5px"><span style="font-weight: 650">{{ b.t }}</span><span style="white-space: nowrap; font-variant-numeric: tabular-nums">{{ b.h }}</span></div>
+<div aria-hidden="true" style="height: 12px; width: {{ b.w }}; background: #10233A; border-radius: 0 4px 4px 0"></div>
+</div>
+</sc-for>
+</section>
+<section style="padding: 22px 0; border-top: 2px solid #10233A">
+<h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 800">Melhores episódios</h2>
+<p style="margin: 0 0 6px; font-size: 15px; line-height: 1.4; color: #34495E">As maiores notas do TMDB entre os que você já viu.</p>
+<sc-for list="{{ top5 }}" as="x" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid #8DA3B5">
+<span style="flex: none; width: 52px; font-size: 28px; line-height: 1; font-weight: 850; font-stretch: 78%">{{ x.nota }}</span>
+<span style="flex: 1; min-width: 0; font-size: 17px; font-weight: 700; line-height: 1.15">{{ x.t }}</span>
+<span style="flex: none; font-size: 15px; font-weight: 600">{{ x.code }}</span>
+</div>
+</sc-for>
+<button onClick="{{ goNotas }}" style="width: 100%; margin-top: 14px; min-height: 48px; padding: 0 14px; border: 2px solid #10233A; border-radius: 4px; background: transparent; color: #10233A; font-size: 16px; font-weight: 700">Ver o quadro de notas</button>
+</section>
+<section style="padding: 22px 0; border-top: 2px solid #10233A">
+<h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 800">Vistas mais de uma vez</h2>
+<sc-for list="{{ again }}" as="s" hint-placeholder-count="1">
+<button onClick="{{ s.open }}" style="width: 100%; min-height: 52px; padding: 8px 0; border: 0; border-bottom: 1px solid #8DA3B5; background: none; color: #10233A; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; font-size: 17px"><span style="font-weight: 750">{{ s.t }}</span><span style="flex: none; font-size: 15px">{{ s.roundText }}</span></button>
+</sc-for>
+<sc-if value="{{ noAgain }}" hint-placeholder-val="{{ false }}"><p style="font-size: 16px; margin: 8px 0 0">Nenhuma ainda.</p></sc-if>
+</section>
+<section style="padding: 22px 0; border-top: 2px solid #10233A">
+<h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 800">Para zerar a lista</h2>
+<p style="margin: 8px 0 0; font-size: 54px; line-height: 0.9; font-weight: 850; font-stretch: 75%">{{ remHours }} h</p>
+<p style="margin: 10px 0 0; font-size: 16px; line-height: 1.4">{{ remText }}</p>
+</section>
+<section style="padding: 22px 0 0; border-top: 2px solid #10233A">
+<h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 800">Paradas há mais de 30 dias</h2>
+<sc-for list="{{ stalled }}" as="s" hint-placeholder-count="2">
+<button onClick="{{ s.open }}" style="width: 100%; min-height: 56px; padding: 8px 0; border: 0; border-bottom: 1px solid #8DA3B5; background: none; color: #10233A; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; font-size: 17px"><span style="font-weight: 750">{{ s.t }}</span><span style="flex: none; font-size: 15px">{{ s.next }}, há {{ s.ago }} dias</span></button>
+</sc-for>
+<sc-if value="{{ noStalled }}" hint-placeholder-val="{{ false }}"><p style="font-size: 16px; margin: 8px 0 0">Nenhuma série parada.</p></sc-if>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ isNotas }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 20px 24px">
+<button onClick="{{ closeSub }}" style="min-height: 44px; padding: 0; border: 0; background: none; color: #10233A; font-size: 15px; font-weight: 700">← Resumo</button>
+<h1 style="margin: 8px 0 18px; font-size: 46px; line-height: 0.95; font-weight: 850; font-stretch: 80%">Notas dos episódios</h1>
+<h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 800">Os 10 melhores</h2>
+<sc-for list="{{ top10 }}" as="x" hint-placeholder-count="10">
+<div style="display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid #8DA3B5">
+<span style="flex: none; width: 52px; font-size: 28px; line-height: 1; font-weight: 850; font-stretch: 78%">{{ x.nota }}</span>
+<span style="flex: 1; min-width: 0; font-size: 17px; font-weight: 700; line-height: 1.15">{{ x.t }}</span>
+<span style="flex: none; font-size: 15px; font-weight: 600">{{ x.code }}</span>
+</div>
+</sc-for>
+<h2 style="margin: 28px 0 4px; font-size: 20px; font-weight: 800">Quadro por série</h2>
+<p style="margin: 0 0 6px; font-size: 15px; line-height: 1.4; color: #34495E">Quanto mais escuro, maior a nota no TMDB. A nota só aparece depois que você assiste, para não estragar a surpresa.</p>
+<div style="display: flex; gap: 2px; margin: 10px 0 6px">
+<sc-for list="{{ scale }}" as="k" hint-placeholder-count="5"><span style="flex: 1; height: 28px; background: {{ k.bg }}; color: {{ k.fg }}; font-size: 13px; font-weight: 650; display: flex; align-items: center; justify-content: center">{{ k.t }}</span></sc-for>
+</div>
+<sc-for list="{{ boards }}" as="b" hint-placeholder-count="4">
+<section style="padding: 16px 0 4px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 8px"><h3 style="margin: 0; font-size: 17px; font-weight: 750">{{ b.t }}</h3><span style="flex: none; font-size: 15px">média {{ b.avg }}</span></div>
+<sc-for list="{{ b.rows }}" as="r" hint-placeholder-count="2">
+<div style="display: flex; gap: 2px; align-items: center; padding-bottom: 2px">
+<span style="flex: none; width: 24px; font-size: 13px; font-weight: 650">T{{ r.n }}</span>
+<sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="8"><span aria-label="{{ c.label }}" role="img" style="flex: none; width: 30px; height: 32px; box-sizing: border-box; background: {{ c.bg }}; border: {{ c.bd }}; color: {{ c.fg }}; font-size: 14px; font-weight: 650; display: flex; align-items: center; justify-content: center">{{ c.v }}</span></sc-for>
+</div>
+</sc-for>
+</section>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isRetro }}" hint-placeholder-val="{{ false }}">
+<div style="height: 844px; box-sizing: border-box; background: {{ rp.bg }}; color: #FFFFFF; padding: 20px 20px 28px; display: flex; flex-direction: column">
+<div aria-hidden="true" style="display: flex; gap: 4px"><sc-for list="{{ rTicks }}" as="k" hint-placeholder-count="7"><span style="flex: 1; height: 5px; background: #FFFFFF; opacity: {{ k.o }}"></span></sc-for></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px"><span style="font-size: 16px; font-weight: 700">Retrospectiva {{ rYear }}</span><button onClick="{{ closeSub }}" style="min-height: 44px; padding: 0; border: 0; background: none; color: #FFFFFF; font-size: 16px; font-weight: 700">Fechar</button></div>
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center">
+<p style="margin: 0 0 14px; font-size: 22px; line-height: 1.25; font-weight: 650">{{ rp.k }}</p>
+<p style="margin: 0; font-size: {{ rp.size }}; line-height: 0.9; font-weight: 880; font-stretch: 75%; overflow-wrap: break-word">{{ rp.big }}</p>
+<p style="margin: 18px 0 0; font-size: 19px; line-height: 1.4">{{ rp.x }}</p>
+<sc-for list="{{ rp.list }}" as="l" hint-placeholder-count="0">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid #6F879B"><span style="flex: none; font-size: 16px">{{ l.a }}</span><span style="font-size: 20px; font-weight: 750; text-align: right; line-height: 1.15">{{ l.b }}</span></div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 10px">
+<sc-if value="{{ rHasPrev }}" hint-placeholder-val="{{ false }}"><button onClick="{{ rPrev }}" style="flex: 1; height: 56px; border: 2px solid #FFFFFF; border-radius: 4px; background: transparent; color: #FFFFFF; font-size: 17px; font-weight: 750">Anterior</button></sc-if>
+<button onClick="{{ rNext }}" style="flex: 2; height: 56px; border: 0; border-radius: 4px; background: #FFFFFF; color: #10233A; font-size: 17px; font-weight: 750">{{ rNextLabel }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+<div style="background: {{ d.bg }}; color: {{ d.ink }}; min-height: 220px; box-sizing: border-box; padding: 16px 20px 18px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 24px">
+<button onClick="{{ back }}" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 4px; background: #10233A; color: #FFFFFF; font-size: 15px; font-weight: 700">← Voltar</button>
+<h1 style="margin: 0; font-size: 44px; line-height: 0.95; font-weight: 850; font-stretch: 78%">{{ d.t }}</h1>
+</div>
+<div style="padding: 10px 20px 24px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span style="font-size: 15px">{{ d.st }} · {{ d.done }} de {{ d.total }}</span>
+<div style="display: flex">
+<sc-for list="{{ stars }}" as="x" hint-placeholder-count="5">
+<button onClick="{{ x.pick }}" aria-label="Dar nota {{ x.n }}" aria-pressed="{{ x.on }}" style="width: 36px; height: 44px; padding: 0; border: 0; background: none; color: #10233A"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="{{ x.fill }}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"></path></svg></button>
+</sc-for>
+</div>
+</div>
+<fieldset style="margin: 8px 0 0; padding: 0; border: 0; min-width: 0">
+<legend style="padding: 0 0 6px; font-size: 16px; font-weight: 700">Assisti em</legend>
+<div style="display: flex; border: 2px solid #10233A; border-radius: 4px">
+<sc-for list="{{ whens }}" as="w" hint-placeholder-count="3"><button onClick="{{ w.pick }}" aria-pressed="{{ w.on }}" style="flex: 1; height: 44px; padding: 0; border: 0; background: {{ w.bg }}; color: {{ w.fg }}; font-size: 15px; font-weight: 700">{{ w.label }}</button></sc-for>
+</div>
+<sc-if value="{{ askDate }}" hint-placeholder-val="{{ false }}"><label style="display: flex; align-items: center; gap: 12px; padding-top: 10px; font-size: 16px">Data <input type="date" value="{{ date }}" max="2026-12-30" onChange="{{ onDate }}" style="flex: 1; height: 46px; box-sizing: border-box; border: 2px solid #10233A; border-radius: 4px; background: #FFFFFF; color: #10233A; font-size: 16px; padding: 0 10px"></label></sc-if>
+</fieldset>
+<section style="margin: 16px 0 8px; padding: 14px 0; border-top: 2px solid #10233A; border-bottom: 2px solid #10233A">
+<h2 style="margin: 0; font-size: 18px; font-weight: 750">{{ d.roundTitle }}</h2>
+<p style="margin: 4px 0 0; font-size: 15px; line-height: 1.4">{{ d.roundHelp }}</p>
+<sc-if value="{{ d.canAgain }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px; padding-top: 12px">
+<button onClick="{{ d.again }}" style="flex: 1; min-height: 50px; padding: 0 8px; border: 0; border-radius: 4px; background: #10233A; color: #FFFFFF; font-size: 15px; font-weight: 750">Começar de novo</button>
+<button onClick="{{ d.againAll }}" style="flex: 1; min-height: 50px; padding: 0 8px; border: 2px solid #10233A; border-radius: 4px; background: transparent; color: #10233A; font-size: 15px; font-weight: 750">Já revi inteira</button>
+</div>
+</sc-if>
+<sc-if value="{{ d.canUndoRound }}" hint-placeholder-val="{{ false }}"><button onClick="{{ d.undoRound }}" style="min-height: 44px; padding: 0; margin-top: 4px; border: 0; background: none; color: #10233A; font-size: 15px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px">{{ d.undoLabel }}</button></sc-if>
+</section>
+<sc-for list="{{ d.rows }}" as="r" hint-placeholder-count="3">
+<section style="padding: 8px 0">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 18px; font-weight: 750">Temporada {{ r.n }}</h2>
+<button onClick="{{ r.all }}" style="min-height: 44px; padding: 0; border: 0; background: none; color: #10233A; font-size: 14px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px">{{ r.allLabel }}</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="8">
+<button onClick="{{ c.toggle }}" aria-pressed="{{ c.on }}" aria-label="{{ c.label }}" style="height: 48px; box-sizing: border-box; background: {{ c.bg }}; border: {{ c.bd }}; color: {{ c.fg }}; font-size: 18px; font-weight: 700; padding: 0">{{ c.n }}</button>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+<nav style="flex: none; display: flex; background: #10233A; padding-bottom: 12px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+<button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="flex: 1; height: 58px; padding: 0; border: 0; background: none; color: {{ t.fg }}; font-size: 15px; font-weight: 700; box-shadow: {{ t.line }}">{{ t.label }}</button>
+</sc-for>
+</nav>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.db = [
+      { id: 'mare', ac: ['Lia Fontenele', 'Davi Sarmento'], co: 'Portugal', g: ['Drama', 'Mistério'], t: 'Maré Baixa', st: 'Netflix', c: '#B3301A', min: 52, se: [8, 8, 10], w: 20, ink: '#08262B', bg: 'linear-gradient(#F4A259 0 38%, #5FC4C0 38% 46%, #3FA7A8 46% 100%)' },
+      { id: 'viz', ac: ['Noemi Prates', 'Rute Azevedo'], co: 'Brasil', g: ['Comédia'], t: 'Os Vizinhos do 302', st: 'Globoplay', c: '#0B5FB0', min: 28, se: [10, 10], w: 6, ink: '#1D1328', bg: 'repeating-linear-gradient(90deg, #FFD84D 0 17px, #FFC21F 17px 34px)' },
+      { id: 'orb', ac: ['Iago Teles', 'Rute Azevedo'], co: 'Reino Unido', g: ['Ficção científica', 'Drama'], t: 'Órbita Fria', st: 'Apple TV', c: '#6B2FA0', min: 47, se: [6, 8, 8, 8], w: 13, ink: '#FFFFFF', bg: 'radial-gradient(circle at 68% 26%, #DCE9FF 0 21%, #1C3F94 21.5% 100%)' },
+      { id: 'pla', ac: ['Lia Fontenele', 'Noemi Prates'], co: 'Brasil', g: ['Drama'], t: 'Plantão da Madrugada', st: 'Max', c: '#00665A', min: 44, se: [9], w: 7, ink: '#FFFFFF', bg: 'linear-gradient(115deg, #0C5A4A 0 58%, #17806A 58% 100%)' },
+      { id: 'tre', ac: ['Iago Teles'], co: 'Brasil', g: ['Mistério'], t: 'O Último Trem para Baturité', st: 'Prime Video', c: '#7A4E00', min: 55, se: [8, 6], w: 0, ink: '#FFFFFF', bg: 'linear-gradient(160deg, #B8411F 0 30%, #7D2417 30% 100%)' },
+      { id: 'cha', ac: ['Lia Fontenele', 'Carmen Ibarra'], co: 'Espanha', g: ['Crime', 'Mistério'], t: 'Chave Mestra', st: 'Netflix', c: '#8E1F5B', min: 50, se: [10, 8], w: 18, ink: '#1D1328', bg: 'linear-gradient(90deg, #F29BC1 0 50%, #EE7FAF 50% 100%)' },
+      { id: 'coz', ac: [], co: 'Brasil', g: ['Reality'], t: 'Cozinha de Guerra', st: 'Globoplay', c: '#9A3B12', min: 35, se: [10, 10], w: 20, ink: '#1D1328', bg: 'repeating-linear-gradient(45deg, #F2B08A 0 14px, #E9935F 14px 28px)' },
+      { id: 'far', ac: ['Davi Sarmento', 'Carmen Ibarra'], co: 'Coreia do Sul', g: ['Drama', 'Crime'], t: 'Farol Apagado', st: 'Max', c: '#2F4A6B', min: 50, se: [8, 8, 8], w: 24, ink: '#FFFFFF', bg: 'linear-gradient(200deg, #5F7F9C 0 34%, #22384F 34% 100%)' },
+      { id: 'sal', ac: ['Noemi Prates'], co: 'Argentina', g: ['Drama'], t: 'Sala de Provas', st: 'Max', c: '#4A3A8C', min: 45, se: [6, 6], w: 0, ink: '#FFFFFF', bg: 'linear-gradient(#5B3A8C 0 60%, #3D2466 60% 100%)' }
+    ];
+    this.air = [
+      { id: 'pla', day: '4', mon: 'jan', what: 'Temporada 2, episódio 1', wait: 'em 5 dias' },
+      { id: 'viz', day: '9', mon: 'jan', what: 'Temporada 3, episódio 1', wait: 'em 10 dias' },
+      { id: 'cha', day: '22', mon: 'jan', what: 'Temporada 3, episódio 1', wait: 'em 23 dias' }
+    ];
+    this.today = '2026-12-30';
+    // Datas fictícias: [série, quantos episódios, início, intervalos em dias]. Farol Apagado: 1ª vez sem data, revista em 2026.
+    const log = [['cha', 18, '2025-02-07', [0, 1, 6]], ['coz', 10, '2025-06-14', [7, 0]], ['mare', 8, '2025-10-04', [1, 6]], ['coz', 10, '2026-03-01', [1, 6]], ['orb', 13, '2026-05-08', [1, 1, 5]], ['viz', 6, '2026-07-05', [2, 3]], ['far', 24, '2026-08-01', [1, 0, 6]], ['mare', 12, '2026-11-13', [1, 0, 6]], ['pla', 7, '2026-12-04', [1, 0, 1, 5]]];
+    const days = {};
+    log.forEach(([id, n, start, gaps]) => { const d = new Date(start + 'T12:00:00Z'); for (let i = 0; i < n; i++) { (days[id] = days[id] || []).push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + gaps[i % gaps.length]); } });
+    const seen = {};
+    this.db.forEach((s) => { let k = 0; s.se.forEach((n, i) => { for (let e = 1; e <= n; e++) { if (k < s.w) seen[s.id + '-' + (i + 1) + '-' + e] = (days[s.id] || [])[k] || 'sem data'; k++; } }); });
+    const hist = [];
+    [8, 8, 8].forEach((n, i) => { for (let e = 1; e <= n; e++) hist.push({ id: 'far', k: (i + 1) + '-' + e, d: 'sem data', r: 1 }); });
+    this.state = { hist, round: { far: 2 }, when: 'hoje', date: '2026-12-30', sub: null, ry: '2026', rp: 0, seen, mine: ['mare', 'viz', 'orb', 'pla', 'tre', 'cha', 'coz', 'far'], per: '2026', month: 11, tab: 'map', open: null, f: 'a', q: '', rate: { mare: 4, orb: 5 } };
+  }
+  nota(id, t, e) {
+    // Nota fictícia e fixa por episódio; no app vem do TMDB.
+    let h = 7; (id + t + '.' + e).split('').forEach((c) => { h = (h * 31 + c.charCodeAt(0)) % 9973; });
+    const n = this.db.find((s) => s.id === id).se[t - 1], base = { mare: 8, viz: 7.2, orb: 7.9, pla: 7.6, cha: 8.1, coz: 6.8, far: 8.3 }[id] || 7.5;
+    return Math.min(97, Math.round((base + (h % 13) / 10 - 0.6 + (e === n ? 0.7 : 0)) * 10)) / 10;
+  }
+  views(mine) {
+    const st = this.state, out = [];
+    mine.forEach((s) => {
+      const add = (k, d, r) => { const [t, e] = k.split('-').map(Number); out.push({ s, k: s.id + '-' + k, t, e, d, r, m: s.min }); };
+      st.hist.filter((h) => h.id === s.id).forEach((h) => add(h.k, h.d, h.r));
+      s.se.forEach((n, i) => { for (let e = 1; e <= n; e++) { const k = (i + 1) + '-' + e, d = st.seen[s.id + '-' + k]; if (d) add(k, d, st.round[s.id] || 1); } });
+    });
+    return out;
+  }
+  when() { const st = this.state; return st.when === 'hoje' ? this.today : st.when === 'data' ? (st.date && st.date <= this.today ? st.date : this.today) : 'sem data'; }
+  newRound(s, fill) {
+    const d = this.when();
+    this.setState((st) => {
+      const seen = { ...st.seen }, hist = [...st.hist], r = st.round[s.id] || 1;
+      s.se.forEach((n, i) => { for (let e = 1; e <= n; e++) { const k = (i + 1) + '-' + e, f = s.id + '-' + k; if (seen[f]) hist.push({ id: s.id, k, d: seen[f], r }); if (fill) seen[f] = d; else delete seen[f]; } });
+      return { seen, hist, round: { ...st.round, [s.id]: r + 1 } };
+    });
+  }
+  undoRound(s) {
+    this.setState((st) => {
+      const seen = { ...st.seen }, r = (st.round[s.id] || 1) - 1;
+      s.se.forEach((n, i) => { for (let e = 1; e <= n; e++) delete seen[s.id + '-' + (i + 1) + '-' + e]; });
+      st.hist.forEach((h) => { if (h.id === s.id && h.r === r) seen[s.id + '-' + h.k] = h.d; });
+      return { seen, hist: st.hist.filter((h) => !(h.id === s.id && h.r === r)), round: { ...st.round, [s.id]: r } };
+    });
+  }
+  put(keys, v, d) { this.setState((st) => { const seen = { ...st.seen }; keys.forEach((k) => { if (v) seen[k] = seen[k] || d || this.today; else delete seen[k]; }); return { seen }; }); }
+  view(s) {
+    const seen = this.state.seen; let next = null, done = 0, total = 0;
+    s.se.forEach((n, i) => { for (let e = 1; e <= n; e++) { total++; const k = s.id + '-' + (i + 1) + '-' + e; if (seen[k]) done++; else if (!next) next = { k, t: i + 1, e }; } });
+    const rows = s.se.map((n, i) => {
+      const keys = [], cells = [];
+      for (let e = 1; e <= n; e++) {
+        const k = s.id + '-' + (i + 1) + '-' + e, on = !!seen[k], nx = next && next.k === k;
+        keys.push(k);
+        cells.push({ n: e, on, label: 'Temporada ' + (i + 1) + ', episódio ' + e, bg: on ? s.c : nx ? '#FFFFFF' : 'transparent', bd: on ? '1px solid ' + s.c : nx ? '3px solid #10233A' : '1px solid #6F879B', fg: on ? '#FFFFFF' : '#10233A', toggle: () => this.put([k], !on, this.when()) });
+      }
+      const full = keys.every((k) => seen[k]);
+      return { n: i + 1, cells, allLabel: full ? 'Desmarcar todos' : 'Marcar todos', all: () => this.put(keys, !full, this.when()) };
+    });
+    const left = total - done, round = this.state.round[s.id] || 1;
+    return { ...s, rows, done, total, hasNext: !!next, next: next ? 'T' + next.t + ' E' + next.e : '', markLabel: next ? 'Marcar temporada ' + next.t + ' episódio ' + next.e + ' de ' + s.t + ' como assistido' : '', round, roundText: left === 0 ? round + ' vezes' : round + 'ª vez, em andamento', roundTitle: round > 1 ? (left === 0 ? 'Vista ' + round + ' vezes' : 'Assistindo pela ' + round + 'ª vez') : 'Assistir de novo', roundHelp: left === 0 ? 'O histórico anterior fica guardado, e as horas somam no total.' : round > 1 ? 'Marque os episódios abaixo. O histórico anterior está guardado.' : 'Disponível quando você completar a série.', canAgain: left === 0, canUndoRound: round > 1, undoLabel: 'Desfazer a ' + round + 'ª vez', again: () => this.newRound(s, false), againAll: () => this.newRound(s, true), undoRound: () => this.undoRound(s), left: s.st + ' · ' + (round > 1 ? round + 'ª vez, ' : '') + (left === 0 ? 'completa' : left === 1 ? 'falta 1' : 'faltam ' + left), status: done === 0 && round === 1 ? 'q' : left === 0 ? 'c' : 'a', mark: () => next && this.put([next.k], true), open: () => this.setState({ open: s.id, when: 'hoje' }) };
+  }
+  best(log) {
+    const m = {}; log.forEach((x) => { m[x.k] = x; });
+    return Object.values(m).map((x) => ({ t: x.s.t, code: 'T' + x.t + ' E' + x.e, n: this.nota(x.s.id, x.t, x.e) })).sort((a, b) => b.n - a.n).map((x) => ({ ...x, nota: x.n.toFixed(1).replace('.', ',') }));
+  }
+  notas(log) {
+    const steps = [[0, '#F2F6F9', '#10233A', 'até 6,9'], [7, '#B5CADB', '#10233A', '7,0'], [7.5, '#80A4C1', '#10233A', '7,5'], [8, '#3F6E96', '#FFFFFF', '8,0'], [8.5, '#10233A', '#FFFFFF', '8,5 ou +']];
+    const has = new Set(log.map((x) => x.k)), f = (n) => n.toFixed(1).replace('.', ','), top = this.best(log);
+    const boards = this.db.filter((s) => log.some((x) => x.s.id === s.id)).map((s) => {
+      const vals = [], rows = s.se.map((n, i) => ({ n: i + 1, cells: Array.from({ length: n }, (_, j) => {
+        const e = j + 1; if (!has.has(s.id + '-' + (i + 1) + '-' + e)) return { v: '', bg: 'transparent', bd: '1px dashed #6F879B', fg: '#10233A', label: 'Episódio ' + e + ', não assistido' };
+        const v = this.nota(s.id, i + 1, e), k = [...steps].reverse().find((x) => v >= x[0]); vals.push(v);
+        return { v: f(v), bg: k[1], bd: '0 solid', fg: k[2], label: 'Episódio ' + e + ', nota ' + f(v) }; }) }));
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length; return { t: s.t, rows, a: avg, avg: f(avg) };
+    }).sort((a, b) => b.a - a.a);
+    return { top5: top.slice(0, 5), top10: top.slice(0, 10), boards, scale: steps.map((x) => ({ bg: x[1], fg: x[2], t: x[3] })), goNotas: () => this.setState({ sub: 'notas' }) };
+  }
+  retro(log, fmt) {
+    const st = this.state, y = st.ry, l = log.filter((x) => x.d.startsWith(y)), sum = (a) => a.reduce((t, x) => t + x.m, 0), total = sum(l);
+    const rank = (add) => { const o = {}; l.forEach((x) => add(o, x)); return Object.entries(o).sort((a, b) => b[1] - a[1])[0] || ['Nada', 0]; };
+    const se = rank((o, x) => { o[x.s.t] = (o[x.s.t] || 0) + x.m; }), g = rank((o, x) => x.s.g.forEach((k) => { o[k] = (o[k] || 0) + x.m / x.s.g.length; })), a = rank((o, x) => x.s.ac.forEach((k) => { o[k] = (o[k] || 0) + x.m; })), c = rank((o, x) => { o[x.s.co] = (o[x.s.co] || 0) + x.m; }), dia = rank((o, x) => { o[x.d] = (o[x.d] || 0) + 1; });
+    const b = this.best(l)[0] || { t: 'Nada', code: '', nota: '0' }, show = this.db.find((s) => s.t === se[0]), nS = new Set(l.map((x) => x.s.id)).size, nA = new Set(l.filter((x) => x.s.ac.includes(a[0])).map((x) => x.s.id)).size, nC = new Set(l.map((x) => x.s.co)).size, re = sum(l.filter((x) => x.r > 1));
+    const sz = (t) => t.length <= 5 ? '116px' : t.length <= 8 ? '80px' : '66px', dm = dia[0].split('-').reverse().slice(0, 2).join('/'), big = Math.round(total / 60) + ' h';
+    const P = (bg, k, bigT, x) => ({ bg, k, big: bigT, x, size: sz(bigT), list: [] });
+    const pages = [
+      P('#0B5FB0', 'Você passou na frente da tela', big, l.length + ' episódios de ' + nS + ' séries.' + (re ? ' ' + fmt(re) + ' foram revendo o que já conhecia.' : '')),
+      P(show ? show.c : '#10233A', 'A série do seu ano foi', se[0], fmt(se[1]) + ' com ela, ' + Math.round(se[1] / Math.max(1, total) * 100) + '% de tudo o que você viu.'),
+      P('#6B2FA0', 'O gênero que mais apareceu', g[0], fmt(g[1]) + ' no ano.'),
+      P('#00665A', 'O melhor episódio que você viu', b.nota, b.t + ', ' + b.code + ', pela nota do TMDB.'),
+      P('#8E1F5B', 'Quem mais esteve na sua sala', a[0], 'Em ' + nA + (nA === 1 ? ' série' : ' séries') + ', ' + fmt(a[1]) + ' ao todo.'),
+      P('#7A4E00', 'Suas histórias vieram de ' + nC + ' países. O principal', c[0], fmt(c[1]) + ' de séries de lá.'),
+      P('#B3301A', 'Sua maior maratona', dia[1] + ' ep.', 'Todos no dia ' + dm + '.'),
+      { bg: '#10233A', k: 'Seu ' + y + ' em séries', big, size: '92px', x: '', list: [['Série', se[0]], ['Gênero', g[0]], ['Melhor episódio', b.t + ', ' + b.code], ['Ator ou atriz', a[0]], ['País', c[0]], ['Maratona', dia[1] + ' episódios em ' + dm]].map(([q, w]) => ({ a: q, b: w })) }
+    ];
+    const i = st.rp, last = i === pages.length - 1, go = (yy) => () => this.setState({ sub: 'retro', ry: yy, rp: 0 });
+    return { rp: pages[i], rYear: y, rTicks: pages.map((_, j) => ({ o: j <= i ? 1 : 0.4 })), rHasPrev: i > 0, rPrev: () => this.setState({ rp: i - 1 }), rNext: () => this.setState(last ? { sub: null } : { rp: i + 1 }), rNextLabel: last ? 'Voltar ao resumo' : 'Próximo', retro26: go('2026'), retro25: go('2025') };
+  }
+  dash(mine) {
+    const st = this.state, H = 60, fmt = (m) => (Math.round(m / 6) / 10).toLocaleString('pt-BR') + ' h', log = this.views(mine);
+    const sum = (l) => l.reduce((a, x) => a + x.m, 0), total = sum(log);
+    const inY = (y) => log.filter((x) => x.d.startsWith(y)), t26 = sum(inY('2026')), t25 = sum(inY('2025').filter((x) => x.d.slice(5) <= this.today.slice(5))), ymax = Math.max(1, t26, t25);
+    const names = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    const mo = names.map((n, i) => { const k = '-' + String(i + 1).padStart(2, '0'); return { n, a: sum(inY('2025' + k)), b: sum(inY('2026' + k)) }; }), mmax = Math.max(1, ...mo.map((m) => Math.max(m.a, m.b)));
+    const cur = st.per === 'tudo' ? log : inY(st.per), ct = sum(cur);
+    const group = (add) => { const o = {}; cur.forEach((x) => add(o, x)); const l = Object.entries(o).sort((a, b) => b[1] - a[1]), mx = l.length ? l[0][1] : 1; return l.map(([t, m]) => ({ t, m, h: fmt(m), w: Math.max(1, m / mx * 100) + '%' })); };
+    const genres = group((o, x) => x.s.g.forEach((g) => { o[g] = (o[g] || 0) + x.m / x.s.g.length; }));
+    const dated = cur.filter((x) => x.d !== 'sem data'), wn = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'], wv = wn.map(() => 0), perDay = {};
+    dated.forEach((x) => { wv[(new Date(x.d + 'T12:00:00Z').getUTCDay() + 6) % 7] += x.m; perDay[x.d] = (perDay[x.d] || 0) + 1; });
+    const wmax = Math.max(1, ...wv), top = Object.entries(perDay).sort((a, b) => b[1] - a[1])[0], full = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
+    const now = new Date(this.today + 'T12:00:00Z'), ago = (d) => Math.round((now - new Date(d + 'T12:00:00Z')) / 864e5);
+    const pace = sum(log.filter((x) => x.d !== 'sem data' && ago(x.d) < 90)) / (90 / 7), rem = mine.filter((s) => s.round === 1).reduce((a, s) => a + (s.total - s.done) * s.min, 0), wk = pace ? Math.ceil(rem / pace) : 0;
+    const stalled = mine.filter((s) => s.status === 'a').map((s) => { const ds = log.filter((x) => x.s.id === s.id && x.d !== 'sem data').map((x) => x.d).sort(); return { ...s, ago: ds.length ? ago(ds[ds.length - 1]) : 0 }; }).filter((s) => s.ago > 30).sort((a, b) => b.ago - a.ago);
+    const pct = t25 ? Math.round((t26 / t25 - 1) * 100) : 0, d = Math.floor(total / 1440), h = Math.round((total % 1440) / 60), und = sum(log.filter((x) => x.d === 'sem data')), sel = mo[st.month];
+    return {
+      hours: Math.round(total / H), eps: new Set(log.map((x) => x.k)).size, completas: mine.filter((s) => s.status === 'c' || s.round > 1).length, reText: log.some((x) => x.r > 1) ? fmt(sum(log.filter((x) => x.r > 1))) + ' foram revendo séries.' : '', daysText: d + (d === 1 ? ' dia' : ' dias') + ' e ' + h + ' h',
+      yearText: 'De janeiro até hoje, você assistiu ' + (pct === 0 ? 'o mesmo que' : Math.abs(pct) + '% ' + (pct > 0 ? 'a mais' : 'a menos') + ' que') + ' no mesmo período de 2025.' + (und ? ' Outras ' + fmt(und) + ' não têm data e contam só no acumulado.' : ''),
+      years: [{ y: '2026', c: '#10233A', h: fmt(t26), w: t26 / ymax * 100 + '%' }, { y: '2025', c: '#557B9E', h: fmt(t25), w: t25 / ymax * 100 + '%' }],
+      months: mo.map((m, i) => ({ n: m.n, on: st.month === i, weight: st.month === i ? 800 : 500, bg: st.month === i ? '#BFD0DD' : 'transparent', h25: Math.round(m.a / mmax * 108) + 'px', h26: Math.round(m.b / mmax * 108) + 'px', label: m.n + ': ' + fmt(m.b) + ' em 2026, ' + fmt(m.a) + ' em 2025', pick: () => this.setState({ month: i }) })),
+      monthText: sel.n + ': ' + fmt(sel.b) + ' em 2026 e ' + fmt(sel.a) + ' em 2025',
+      periods: [['2026', '2026'], ['2025', '2025'], ['tudo', 'Tudo']].map(([id, label]) => ({ label, on: st.per === id, bg: st.per === id ? '#10233A' : 'transparent', fg: st.per === id ? '#FFFFFF' : '#10233A', pick: () => this.setState({ per: id }) })),
+      genres, genreText: genres.length ? genres[0].t + ' ocupa ' + Math.round(genres[0].m / ct * 100) + '% do tempo. Série com dois gêneros divide as horas entre eles.' : 'Nada assistido neste período.',
+      streams: group((o, x) => { o[x.s.st] = (o[x.s.st] || 0) + x.m; }),
+      bars: group((o, x) => { o[x.s.t] = (o[x.s.t] || 0) + x.m; }).map((b) => ({ ...b, c: mine.find((s) => s.t === b.t).c })),
+      week: wn.map((n, i) => ({ n, v: (Math.round(wv[i] / 6) / 10).toLocaleString('pt-BR'), h: Math.round(wv[i] / wmax * 96) + 'px' })),
+      weekText: top ? 'Seu dia mais forte é ' + full[wv.indexOf(wmax)] + '. O recorde foi de ' + top[1] + (top[1] > 1 ? ' episódios' : ' episódio') + ' num dia. Valores em horas.' : 'Sem datas neste período.',
+      remHours: Math.round(rem / H), remText: rem === 0 ? 'Você está em dia com tudo.' : wk ? 'No ritmo dos últimos 90 dias (' + fmt(pace) + ' por semana), você termina tudo em cerca de ' + wk + (wk === 1 ? ' semana.' : ' semanas.') : 'Sem episódios nos últimos 90 dias para calcular o ritmo.',
+      stalled, noStalled: !stalled.length, again: mine.filter((s) => s.round > 1), noAgain: !mine.some((s) => s.round > 1),
+      actors: group((o, x) => x.s.ac.forEach((a) => { o[a] = (o[a] || 0) + x.m; })).slice(0, 5).map((b) => { const n = new Set(cur.filter((x) => x.s.ac.includes(b.t)).map((x) => x.s.id)).size; return { ...b, h: n + (n === 1 ? ' série, ' : ' séries, ') + b.h }; }),
+      countries: group((o, x) => { o[x.s.co] = (o[x.s.co] || 0) + x.m; }),
+      ...this.notas(log), ...this.retro(log, fmt)
+    };
+  }
+  renderVals() {
+    const st = this.state, all = this.db.map((s) => this.view(s)), mine = all.filter((s) => st.mine.includes(s.id)), det = !!st.open;
+    const shows = mine.filter((s) => s.status === st.f), d = all.find((s) => s.id === st.open) || all[0], q = st.q.trim().toLowerCase();
+    const results = all.filter((s) => s.t.toLowerCase().includes(q)).map((s) => { const has = st.mine.includes(s.id); return { ...s, meta: s.se.length + (s.se.length > 1 ? ' temporadas' : ' temporada') + ' · ' + s.st, btn: has ? 'Abrir' : 'Adicionar', btnBg: has ? 'transparent' : '#10233A', btnFg: has ? '#10233A' : '#FFFFFF', act: has ? s.open : () => this.setState({ mine: [...st.mine, s.id] }) }; });
+    const rate = st.rate[d.id] || 0;
+    return {
+      shows, empty: !shows.length, d, q: st.q, results, none: !results.length, onQ: (e) => this.setState({ q: e.target.value }),
+      filters: [['a', 'Assistindo'], ['q', 'Quero ver'], ['c', 'Completas']].map(([id, label]) => ({ label, n: mine.filter((s) => s.status === id).length, on: st.f === id, weight: st.f === id ? 800 : 500, line: st.f === id ? 'inset 0 -5px 0 #10233A' : 'none', pick: () => this.setState({ f: id }) })),
+      nexts: mine.filter((s) => s.status === 'a'), airing: this.air.map((a) => ({ ...a, t: this.db.find((s) => s.id === a.id).t })),
+      ...this.dash(mine),
+      stars: [1, 2, 3, 4, 5].map((n) => ({ n, on: n <= rate, fill: n <= rate ? 'currentColor' : 'none', pick: () => this.setState({ rate: { ...st.rate, [d.id]: n } }) })),
+      isMap: !det && st.tab === 'map', isNext: !det && st.tab === 'next', isSearch: !det && st.tab === 'search', isStats: !det && st.tab === 'stats' && !st.sub, isNotas: !det && st.tab === 'stats' && st.sub === 'notas', isRetro: !det && st.tab === 'stats' && st.sub === 'retro', showNav: det || st.tab !== 'stats' || st.sub !== 'retro', closeSub: () => this.setState({ sub: null }), askDate: st.when === 'data', date: st.date, onDate: (e) => this.setState({ date: e.target.value }), whens: [['hoje', 'Hoje'], ['data', 'Outra data'], ['nao', 'Não lembro']].map(([id, label]) => ({ label, on: st.when === id, bg: st.when === id ? '#10233A' : 'transparent', fg: st.when === id ? '#FFFFFF' : '#10233A', pick: () => this.setState({ when: id }) })), isDetail: det, back: () => this.setState({ open: null }),
+      tabs: [['map', 'Mapa'], ['next', 'Próximos'], ['search', 'Buscar'], ['stats', 'Resumo']].map(([id, label]) => ({ label, on: st.tab === id, fg: st.tab === id ? '#FFFFFF' : '#B4C6D6', line: st.tab === id ? 'inset 0 5px 0 #FFFFFF' : 'none', pick: () => this.setState({ tab: id, open: null, sub: null }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
