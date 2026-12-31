@@ -303,7 +303,22 @@ armazem.aoMudarEmOutraJanela(() => {
   if (credenciais && !armazem.lerCredenciais()) location.reload();
   else sincronia.lerCopiaLocal();
 });
-cuidarDaVersao((trocar) => avisar('Há uma versão nova do app.', trocar, 'Atualizar'));
+cuidarDaVersao((trocar) => {
+  const faixa = document.getElementById('versao-nova');
+  if (!faixa.hidden) return;
+  const texto = faixa.querySelector('span');
+  const botao = faixa.querySelector('button');
+  faixa.hidden = false;
+  botao.onclick = () => {
+    botao.disabled = true;
+    botao.textContent = 'Atualizando…';
+    setTimeout(() => {
+      texto.textContent = 'Não deu para atualizar agora. Feche o app e abra de novo.';
+      botao.remove();
+    }, 10000);
+    trocar();
+  };
+});
 
 desenhar();
 if (credenciais) {

@@ -20,7 +20,13 @@ export async function cuidarDaVersao(aoHaverNova) {
     return;
   }
 
-  const trocar = () => {
+  // Pedir a troca com a tela ainda carregando deixa a versão nova presa: espera 1 s depois de carregar.
+  const carregada = new Promise((pronto) => {
+    if (document.readyState === 'complete') pronto();
+    else addEventListener('load', pronto, { once: true });
+  }).then(() => new Promise((pronto) => setTimeout(pronto, 1000)));
+  const trocar = async () => {
+    await carregada;
     // Tirar o foco grava o que estava sendo digitado.
     document.activeElement?.blur();
     trocando = true;
@@ -29,11 +35,8 @@ export async function cuidarDaVersao(aoHaverNova) {
     else location.reload();
   };
 
-  // Ficou pronta na última vez que o app foi usado: troca já, antes de a pessoa começar a mexer.
-  if (registro.waiting && trabalhador.controller) {
-    trocar();
-    return;
-  }
+  // Ficou pronta na última vez que o app foi usado.
+  if (registro.waiting && trabalhador.controller) aoHaverNova(trocar);
   const acompanhar = (novo) => novo?.addEventListener('statechange', () => {
     // Sem controlador é a primeira instalação, não uma versão nova.
     if (novo.state === 'installed' && trabalhador.controller) aoHaverNova(trocar);

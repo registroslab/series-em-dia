@@ -96,6 +96,8 @@ Somar `env(safe-area-inset-*)` no topo e embaixo. Nenhuma tela rola de lado; con
 
 **Avisos.** Acima da barra inferior, fundo `--texto`, texto branco. Erro usa `--erro` e fica mais tempo. Quando der para desfazer, o aviso traz o botão "Desfazer".
 
+**Versão nova.** Faixa logo abaixo do topo, em tom claro do destaque, com "Há uma versão nova do app." e o botão principal **Atualizar**. Fica até a pessoa tocar; o app nunca recarrega sozinho durante o uso.
+
 **Carregando e vazio.** Texto curto em `--suave`: "Carregando…", "Nenhum lançamento neste mês."
 
 **Foco do teclado.** Contorno de 3 px em `--principal`, afastado 2 px; sobre fundo escuro, em branco.

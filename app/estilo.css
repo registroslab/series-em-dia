@@ -38,6 +38,22 @@ button { cursor: pointer; touch-action: manipulation; }
 
 main { padding: 16px var(--margem) calc(var(--altura-abas) + 84px); }
 .titulo { font-size: 26px; line-height: 1.15; font-weight: 700; margin-bottom: 12px; }
+/* Versão nova: logo abaixo do topo, até a pessoa atualizar */
+.versao-nova {
+  position: sticky;
+  top: var(--topo);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--destaque);
+  background: #E9F0E5;
+  font-size: 15px;
+}
+.versao-nova[hidden] { display: none; }
+.versao-nova .botao { flex: none; width: auto; min-height: 44px; height: 44px; margin: 0; }
 .mensagem { padding-top: 16px; color: var(--suave); }
 
 .botao {
@@ -537,7 +553,7 @@ input[type="date"] {
 .nota-4 { background: var(--principal); color: #FFF; }
 
 /* Retrospectiva: cobre a tela toda */
-body:has(.retro) :is(.abas, .topo) { display: none; }
+body:has(.retro) :is(.abas, .topo, .versao-nova) { display: none; }
 body:has(.retro) .aviso { z-index: 4; bottom: calc(168px + env(safe-area-inset-bottom)); }
 body:has(.retro) .aviso-caixa { border: 2px solid #FFF; }
 .retro { position: fixed; z-index: 3; inset: 0; overflow: hidden auto; background: var(--cor); color: #FFF; }
@@ -590,7 +606,8 @@ body:has(.retro) .aviso-caixa { border: 2px solid #FFF; }
   .titulo { font-size: 30px; }
   .capa { margin-top: -24px; }
   .capa .titulo { font-size: 40px; }
-  .abas { position: sticky; inset: var(--topo) 0 auto; padding: 0 calc(var(--margem) - 16px); border-top: 0; border-bottom: 1px solid var(--linha); }
+  body:has(.versao-nova:not([hidden])) { --faixa: 61px; }
+  .abas { position: sticky; inset: calc(var(--topo) + var(--faixa, 0px)) 0 auto; padding: 0 calc(var(--margem) - 16px); border-top: 0; border-bottom: 1px solid var(--linha); }
   .abas a { flex: none; flex-direction: row; gap: 8px; padding: 0 16px; font-size: 16px; }
   .abas a[aria-current] { box-shadow: inset 0 -3px 0 var(--destaque); }
   .aviso { bottom: 24px; }
